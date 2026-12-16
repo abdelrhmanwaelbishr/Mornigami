@@ -18,7 +18,16 @@ import type { Task, TaskPriority } from '@/types';
 import { useConfirm } from '@/context/ConfirmContext';
 import { cn } from '@/lib/utils';
 
+type TaskSortCriteria = 'date-oldest' | 'date-newest' | 'priority-high' | 'priority-low';
+
 const PRIORITY_WEIGHT: Record<TaskPriority, number> = { high: 3, medium: 2, low: 1 };
+
+const taskCreatedMs = (task: Task): number => {
+  const ms = task.createdAt ? Date.parse(task.createdAt) : Number.NaN;
+  if (!Number.isNaN(ms)) return ms;
+  const idMs = Number(task.id.split('-')[0]);
+  return Number.isFinite(idMs) ? idMs : 0;
+};
 
 const PRIORITY_TONE: Record<TaskPriority, string> = {
   high: 'text-danger-ink',
@@ -31,7 +40,7 @@ export const Todo: React.FC = () => {
   const confirm = useConfirm();
 
   const [currentFilter, setCurrentFilter] = useState<'pending' | 'completed'>('pending');
-  const [sortCriteria, setSortCriteria] = useState<'default' | 'priority-high' | 'priority-low'>('default');
+  const [sortCriteria, setSortCriteria] = useState<TaskSortCriteria>('date-oldest');
 
   // Drag & drop state
   const [draggedTaskId, setDraggedTaskId] = useState<string | null>(null);
@@ -50,22 +59,29 @@ export const Todo: React.FC = () => {
   const doneCount = tasks.length - openCount;
 
   const processedTasks = useMemo(() => {
-    let list = tasks.filter((t) => (currentFilter === 'pending' ? !t.completed : t.completed));
+    const indexed = tasks
+      .map((task, idx) => ({ task, idx }))
+      .filter(({ task }) => (currentFilter === 'pending' ? !task.completed : task.completed));
 
     if (sortCriteria === 'priority-high') {
-      list = [...list].sort(
-        (a, b) => PRIORITY_WEIGHT[b.priority || 'low'] - PRIORITY_WEIGHT[a.priority || 'low']
+      indexed.sort(
+        (a, b) => PRIORITY_WEIGHT[b.task.priority || 'low'] - PRIORITY_WEIGHT[a.task.priority || 'low']
       );
     } else if (sortCriteria === 'priority-low') {
-      list = [...list].sort(
-        (a, b) => PRIORITY_WEIGHT[a.priority || 'low'] - PRIORITY_WEIGHT[b.priority || 'low']
+      indexed.sort(
+        (a, b) => PRIORITY_WEIGHT[a.task.priority || 'low'] - PRIORITY_WEIGHT[b.task.priority || 'low']
       );
+    } else if (sortCriteria === 'date-oldest') {
+      // Tasks are prepended on creation, so higher index is older when timestamps tie.
+      indexed.sort((a, b) => taskCreatedMs(a.task) - taskCreatedMs(b.task) || b.idx - a.idx);
+    } else if (sortCriteria === 'date-newest') {
+      indexed.sort((a, b) => taskCreatedMs(b.task) - taskCreatedMs(a.task) || a.idx - b.idx);
     }
 
-    return list;
+    return indexed.map(({ task }) => task);
   }, [tasks, currentFilter, sortCriteria]);
 
-  // One sheet per due date, soonest first.
+  // One sheet per due date, ordered by the active date sort direction.
   const groupedTasks = useMemo(() => {
     const groups: Record<string, { dateKey: string; date: Date; tasks: Task[] }> = {};
 
@@ -87,8 +103,9 @@ export const Todo: React.FC = () => {
       groups[dateKey].tasks.push(task);
     });
 
-    return Object.values(groups).sort((a, b) => a.date.getTime() - b.date.getTime());
-  }, [processedTasks]);
+    const direction = sortCriteria === 'date-newest' ? -1 : 1;
+    return Object.values(groups).sort((a, b) => (a.date.getTime() - b.date.getTime()) * direction);
+  }, [processedTasks, sortCriteria]);
 
   const getDateLabel = (date: Date) => {
     const today = new Date();
@@ -216,10 +233,11 @@ export const Todo: React.FC = () => {
           Sort
           <select
             value={sortCriteria}
-            onChange={(e) => setSortCriteria(e.target.value as typeof sortCriteria)}
+            onChange={(e) => setSortCriteria(e.target.value as TaskSortCriteria)}
             className="h-11 rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
-            <option value="default">By date</option>
+            <option value="date-oldest">Date, oldest first</option>
+            <option value="date-newest">Date, newest first</option>
             <option value="priority-high">Priority, high first</option>
             <option value="priority-low">Priority, low first</option>
           </select>

@@ -1,9 +1,9 @@
 # Mornigami Handoff & Session State
 
-**Last updated:** 2026-12-16 (Remote Streamable HTTP MCP `/api/mcp` + Browser WebMCP)
+**Last updated:** 2026-12-16 (Task date sort oldest/newest first)
 **Repository:** `D:/Programming/Mornigami Files/Mornigami`
 **Working Stack:** React 19, TypeScript, Vite 5, Tailwind CSS v4 (`@tailwindcss/vite`), `@ui-sdk/react` + `@ui-sdk/core`, Vercel Streamable HTTP MCP (`@modelcontextprotocol/sdk` + `firebase-admin`), Firebase (Auth + Firestore), Sonner (Toasts), Canvas-Confetti
-**Deployed:** https://mornigami.vercel.app (`origin/main` @ `ae4fcc7`; local `main` is 5 commits ahead and unpushed, HEAD `e4ee7ea`)
+**Deployed:** https://mornigami.vercel.app (`origin/main`, synced after `Todo.tsx` date sort update)
 
 ---
 

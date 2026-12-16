@@ -339,6 +339,31 @@ The migration arithmetic was proved separately rather than by clicking: a seven-
 
 ---
 
+## Session 2026-12-16 (late night) — Live MCP connection + Task date sort (oldest / newest first)
+
+**Goal that arrived:**
+1. Connect Antigravity to the deployed Mornigami MCP (`https://mornigami.vercel.app/api/mcp`) and import the owner's Fall 2026 Finals Revision Checklist (142 files across 7 courses) into Mornigami.
+2. In the Tasks section (`/todo`), split the Sort "By date" option into **oldest first** and **newest first**.
+
+**Decisions and why:**
+- **Replace `By date` with `Date, oldest first` (default) and `Date, newest first` in the existing `<select>`** (`src/pages/Todo.tsx`), mirroring the existing `Priority, high first` / `Priority, low first` labels rather than adding a second direction toggle.
+- **Sort at both levels (due-date sheets AND tasks inside each sheet).** Because `TasksContext.addTask` and `/api/mcp`'s `add_task` prepend new tasks to `tasks[]`, bulk-added same-day tasks (like the 64 revision tasks due Today) appeared newest-first even though date sheets were oldest-first. `date-oldest` now orders due-date sheets earliest → latest and same-day tasks oldest `createdAt` → newest (falling back to the leading timestamp in `id`, then reversed array index on ties); `date-newest` reverses both. Priority sorts keep earliest/soonest due-date sheets first.
+
+**What changed:**
+- `src/pages/Todo.tsx`: added `TaskSortCriteria` (`date-oldest` | `date-newest` | `priority-high` | `priority-low`), `taskCreatedMs` helper, within-sheet creation-time sorting, directional date-sheet sorting, and the two date options in the Sort `<select>`.
+- Outside the repo (`C:\Users\Abdelrhman\.gemini\config\mcp_config.json`): registered the `mornigami` remote Streamable HTTP MCP server and added 64 consolidated Fall 2026 finals study tasks to the owner's live Mornigami account via MCP (verified `pendingCount: 64`, XP/Points unchanged).
+
+**What was verified, and how:**
+- `npm run build` (`tsc -b && vite build`): exited 0 cleanly.
+- Node assert self-check on the comparator: verified `date-oldest`, `date-newest`, missing `createdAt` fallback to `id` timestamp, and equal-timestamp tie-breaking.
+- Integrated browser (`http://localhost:5175/preview.html?p=todo`, light & dark themes at `1280×900`, `768×1024`, `390×844`): verified all 4 Sort options, default `Date, oldest first`, reversal of both date sheets and within-Today tasks under `Date, newest first`, live task creation placement (top under newest-first, bottom under oldest-first), and both priority sorts. Zero JS console/page errors; zero horizontal overflow.
+- **Not checked:** authenticated production `/todo` after deploy.
+
+**Visual defects noticed during verification (pre-existing, outside this task's scope):**
+- In Chromium, the `h-11` native Sort `<select>` aligns its label near the top edge with extra space below; the "New task" `Dialog` renders two close (`×`) buttons in the top-right (`DialogContent` default close + manual `X` button in `Todo.tsx:372`).
+
+---
+
 ## 7. Commit ledger
 
 | Commit | Intent |
@@ -364,6 +389,7 @@ The migration arithmetic was proved separately rather than by clicking: a seven-
 | `5b35b3b` | habits pay the +50 XP once per day, not once per tick — re-ticking says so instead of paying again |
 | `e4ee7ea` | five owner-reported defects: finance cycle rolls, priority chip readable, friends named not uid'd, "Store", and XP split from the new Points currency |
 | `97f6799` | upgrade to React 19 + Tailwind CSS v4, install `ui-sdk`, migrate all UI primitives & shell/page controls to `@ui-sdk/react`, uninstall `@radix-ui/*` |
+| `8c5e28d` | add remote Streamable HTTP MCP (`/api/mcp`), Firestore `mcpTokens` rules, Settings key manager, live `onSnapshot` sync, and browser WebMCP |
 
 *2026-11-18 evening: the `a9a6a7f` row above resolves to `4f1060d` in the current history — the docs commit was rewritten, so grep for its message, not its hash.*
 
