@@ -159,7 +159,10 @@ export const Home: React.FC = () => {
                 const due = dueLabel(task, today);
                 return (
                   <li key={task.id} className="flex items-center gap-3 py-2 first:pt-1 last:pb-1">
-                    <TaskTick onToggle={() => toggleTask(task.id)} label={`Mark "${task.title}" done`} />
+                    <TaskTick
+                      onToggle={(source) => toggleTask(task.id, { awardXp: source !== 'agent' })}
+                      label={`Mark "${task.title}" done`}
+                    />
                     <span className="min-w-0 flex-1 truncate text-sm font-medium text-text-primary">{task.title}</span>
                     {due && (
                       <span

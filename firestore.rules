@@ -122,5 +122,24 @@ service cloud.firestore {
       allow read: if signedIn();
       allow write: if isAdmin();
     }
+
+    // Per-user revocable MCP API keys (stored as SHA-256 hex hashes; raw key is never persisted).
+    match /mcpTokens/{tokenHash} {
+      allow get: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow list: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+             'uid', 'label', 'prefix', 'allowDelete', 'createdAt', 'lastUsedAt', 'revokedAt'
+           ])
+        && request.resource.data.label is string
+        && request.resource.data.prefix is string
+        && request.resource.data.allowDelete is bool;
+      allow update: if isAdmin()
+        || (signedIn()
+            && resource.data.uid == request.auth.uid
+            && request.resource.data.uid == resource.data.uid);
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
   }
 }

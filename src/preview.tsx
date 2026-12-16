@@ -7,6 +7,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import './index.css';
 import { AppProviders } from './context/AppProviders';
 import { seedDemoData } from './lib/demoData';
+import { initWebMcp } from './lib/webmcp';
 import { MainLayout } from './components/layout/MainLayout';
 import { Home } from './pages/Home';
 import { Habits } from './pages/Habits';
@@ -42,6 +43,7 @@ const theme = params.get('theme');
 if (theme === 'light' || theme === 'dark') localStorage.setItem('theme', theme);
 sessionStorage.setItem('mornigami:demo', 'true');
 seedDemoData();
+initWebMcp();
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

@@ -1,15 +1,37 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
-import { KeyRound, Palette, LogOut, Camera, Trash2, Database, RotateCcw } from 'lucide-react';
+import { Switch } from '@/components/ui/Switch';
+import {
+  KeyRound,
+  Palette,
+  LogOut,
+  Camera,
+  Trash2,
+  Database,
+  RotateCcw,
+  Bot,
+  Copy,
+  Check,
+  Plus,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { useConfirm } from '@/context/ConfirmContext';
 import { seedDemoData } from '@/lib/demoData';
+import {
+  buildMcpClientConfig,
+  createMcpToken,
+  getMcpEndpointUrl,
+  listMcpTokens,
+  revokeMcpToken,
+} from '@/lib/mcpTokens';
+import { hasBrowserWebMcp } from '@/lib/webmcp';
+import type { McpTokenRecord } from '@/types';
 
 const FOCUS_RING =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background';
@@ -26,6 +48,88 @@ export const Settings: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [uploadingPic, setUploadingPic] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [mcpTokens, setMcpTokens] = useState<McpTokenRecord[]>([]);
+  const [loadingTokens, setLoadingTokens] = useState(false);
+  const [creatingToken, setCreatingToken] = useState(false);
+  const [newTokenLabel, setNewTokenLabel] = useState('');
+  const [allowTokenDelete, setAllowTokenDelete] = useState(false);
+  const [revealedToken, setRevealedToken] = useState<string | null>(null);
+  const [copiedField, setCopiedField] = useState<'key' | 'config' | 'url' | null>(null);
+  const webMcpAvailable = hasBrowserWebMcp();
+  const mcpEndpointUrl = getMcpEndpointUrl();
+
+  const refreshMcpTokens = useCallback(async () => {
+    if (!user?.uid) {
+      setMcpTokens([]);
+      return;
+    }
+    setLoadingTokens(true);
+    try {
+      const items = await listMcpTokens(user.uid);
+      setMcpTokens(items);
+    } catch (err) {
+      console.error('Failed to load MCP tokens:', err);
+    } finally {
+      setLoadingTokens(false);
+    }
+  }, [user?.uid]);
+
+  useEffect(() => {
+    void refreshMcpTokens();
+  }, [refreshMcpTokens]);
+
+  const handleCopyText = async (text: string, field: 'key' | 'config' | 'url') => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedField(field);
+      toast.success(field === 'config' ? 'MCP JSON config copied' : field === 'key' ? 'API key copied' : 'Endpoint URL copied');
+      window.setTimeout(() => setCopiedField((prev) => (prev === field ? null : prev)), 2000);
+    } catch {
+      toast.error('Clipboard copy blocked by browser');
+    }
+  };
+
+  const handleCreateMcpToken = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user?.uid) return;
+    setCreatingToken(true);
+    try {
+      const { rawToken, record } = await createMcpToken(
+        user.uid,
+        newTokenLabel.trim() || 'Personal Agent',
+        allowTokenDelete
+      );
+      setMcpTokens((prev) => [record, ...prev]);
+      setRevealedToken(rawToken);
+      setNewTokenLabel('');
+      setAllowTokenDelete(false);
+      toast.success('MCP API key created. Copy it now — it will not be shown again.');
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to create MCP API key';
+      toast.error(message);
+    } finally {
+      setCreatingToken(false);
+    }
+  };
+
+  const handleRevokeMcpToken = async (token: McpTokenRecord) => {
+    const confirmed = await confirm({
+      title: 'Revoke MCP API key?',
+      message: `Agents using "${token.label}" (${token.prefix}…) will immediately lose access to your Mornigami workspace.`,
+      confirmText: 'Revoke key',
+      variant: 'danger',
+    });
+    if (!confirmed) return;
+    try {
+      await revokeMcpToken(token.id);
+      setMcpTokens((prev) => prev.filter((item) => item.id !== token.id));
+      toast.success(`Revoked "${token.label}"`);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to revoke MCP API key';
+      toast.error(message);
+    }
+  };
 
   const profilePic = userDoc?.profilePicUrl || userDoc?.photoURL || user?.photoURL;
 
@@ -316,6 +420,201 @@ export const Settings: React.FC = () => {
         >
           Send Password Reset Email
         </Button>
+      </Card>
+
+      {/* Agent Access (MCP) */}
+      <Card className="space-y-4 rounded-2xl p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-text-primary">
+            <Bot className="h-5 w-5 text-primary" aria-hidden="true" />
+            <h2 className="font-display text-base font-bold">Agent Access (MCP)</h2>
+          </div>
+          <span className="rounded-full border border-border bg-background px-2.5 py-0.5 text-[11px] font-semibold text-text-secondary">
+            {webMcpAvailable ? 'Browser WebMCP active' : 'Remote HTTP MCP ready'}
+          </span>
+        </div>
+
+        <p className="text-xs leading-relaxed text-text-secondary">
+          Connect external personal agents (Claude, Antigravity, Cursor, Codex, or custom bots) to read and
+          manage your tasks, habits, finance, and playlists over Streamable HTTP MCP. Actions taken by an agent
+          never award XP or Points.
+        </p>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2">
+          <div className="min-w-0">
+            <span className="block text-[11px] font-semibold text-text-secondary">MCP endpoint</span>
+            <code className="block truncate bg-transparent p-0 font-mono text-xs text-text-primary">
+              {mcpEndpointUrl}
+            </code>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => handleCopyText(mcpEndpointUrl, 'url')}
+            className={cn('h-8 shrink-0 gap-1.5 text-xs font-semibold', FOCUS_RING)}
+          >
+            {copiedField === 'url' ? (
+              <Check className="h-3.5 w-3.5 text-success-ink" aria-hidden="true" />
+            ) : (
+              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            <span>{copiedField === 'url' ? 'Copied' : 'Copy URL'}</span>
+          </Button>
+        </div>
+
+        {!user ? (
+          <p className="rounded-xl border border-border bg-background px-3.5 py-3 text-xs text-text-secondary">
+            Sign in to generate and revoke personal MCP API keys for your cloud workspace.
+          </p>
+        ) : (
+          <div className="space-y-4 border-t border-border pt-4">
+            <form onSubmit={handleCreateMcpToken} className="space-y-3">
+              <div className="space-y-1.5">
+                <label htmlFor="mcp-key-label" className="block text-sm font-semibold text-text-primary">
+                  Key label
+                </label>
+                <Input
+                  id="mcp-key-label"
+                  value={newTokenLabel}
+                  onChange={(e) => setNewTokenLabel(e.target.value)}
+                  placeholder="e.g. Personal Assistant"
+                  maxLength={60}
+                  className="focus-visible:ring-offset-background"
+                />
+              </div>
+
+              <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-background px-3.5 py-2.5">
+                <div>
+                  <label htmlFor="mcp-allow-delete" className="block text-xs font-semibold text-text-primary">
+                    Allow delete actions
+                  </label>
+                  <p className="text-[11px] text-text-secondary">
+                    Off by default. Lets the agent delete tasks, habits, or expenses.
+                  </p>
+                </div>
+                <Switch
+                  id="mcp-allow-delete"
+                  checked={allowTokenDelete}
+                  onCheckedChange={setAllowTokenDelete}
+                  aria-label="Allow delete actions"
+                />
+              </div>
+
+              <Button
+                type="submit"
+                size="sm"
+                disabled={creatingToken}
+                className={cn('h-10 gap-1.5 text-xs font-bold', FOCUS_RING)}
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{creatingToken ? 'Generating…' : 'Generate MCP API Key'}</span>
+              </Button>
+            </form>
+
+            {revealedToken && (
+              <div
+                data-agent-secret=""
+                className="space-y-3 rounded-xl border border-warning/40 bg-warning-bg p-4"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-bold text-warning-ink">
+                    Save this key now — it will not be shown again
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setRevealedToken(null)}
+                    className="text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+                <code className="block break-all rounded-lg border border-border bg-surface px-3 py-2 font-mono text-xs text-text-primary">
+                  {revealedToken}
+                </code>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleCopyText(revealedToken, 'key')}
+                    className={cn('h-9 gap-1.5 text-xs font-semibold', FOCUS_RING)}
+                  >
+                    {copiedField === 'key' ? (
+                      <Check className="h-3.5 w-3.5 text-success-ink" aria-hidden="true" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    <span>{copiedField === 'key' ? 'Key copied' : 'Copy API key'}</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => handleCopyText(buildMcpClientConfig(revealedToken, mcpEndpointUrl), 'config')}
+                    className={cn('h-9 gap-1.5 text-xs font-semibold', FOCUS_RING)}
+                  >
+                    {copiedField === 'config' ? (
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    <span>{copiedField === 'config' ? 'Config copied' : 'Copy MCP JSON config'}</span>
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <h3 className="text-xs font-semibold text-text-secondary">
+                Active keys ({mcpTokens.length})
+              </h3>
+              {loadingTokens ? (
+                <p className="text-xs text-text-secondary">Loading keys…</p>
+              ) : mcpTokens.length === 0 ? (
+                <p className="rounded-xl border border-border bg-background px-3.5 py-3 text-xs text-text-secondary">
+                  No active MCP keys yet. Generate one above to connect your personal agent.
+                </p>
+              ) : (
+                <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface">
+                  {mcpTokens.map((token) => (
+                    <li key={token.id} className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-3">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="truncate text-sm font-semibold text-text-primary">
+                            {token.label}
+                          </span>
+                          <span className="rounded-full border border-border bg-background px-2 py-0.5 text-[11px] font-medium text-text-secondary">
+                            {token.allowDelete ? 'Read, Write & Delete' : 'Read & Write'}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 font-mono text-[11px] text-text-secondary">
+                          {token.prefix}… · Created {new Date(token.createdAt).toLocaleDateString()}
+                          {token.lastUsedAt
+                            ? ` · Last used ${new Date(token.lastUsedAt).toLocaleDateString()}`
+                            : ' · Never used'}
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        data-agent-confirm="Revokes this MCP API key"
+                        onClick={() => handleRevokeMcpToken(token)}
+                        className={cn(
+                          'h-9 gap-1.5 px-2.5 text-xs font-semibold text-danger hover:bg-danger/10',
+                          DANGER_FOCUS_RING
+                        )}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Revoke</span>
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        )}
       </Card>
 
       {/* Preferences */}

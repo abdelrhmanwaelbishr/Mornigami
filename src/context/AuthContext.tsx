@@ -12,6 +12,7 @@ import {
   getDoc,
   setDoc,
   runTransaction,
+  onSnapshot,
   GoogleAuthProvider,
   signInWithPopup,
   signInWithRedirect,
@@ -240,11 +241,41 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   useEffect(() => {
+    let unsubscribeDoc: (() => void) | null = null;
+
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      if (unsubscribeDoc) {
+        unsubscribeDoc();
+        unsubscribeDoc = null;
+      }
+
       try {
         setUser(currentUser);
         if (currentUser) {
           await fetchUserData(currentUser);
+          // Mirror live Firestore edits (such as external MCP tool calls) into open tabs.
+          unsubscribeDoc = onSnapshot(
+            doc(db, 'users', currentUser.uid),
+            (snap) => {
+              if (!snap.exists()) return;
+              const data = snap.data() as UserDoc;
+              if (data.status === 'deleted') {
+                void fbSignOut(auth);
+                setUser(null);
+                setUserDoc(null);
+                return;
+              }
+              setUserDoc(data);
+              setUserRole(resolveUserRole(currentUser, data.role));
+              if (data.userNumber !== undefined && data.userNumber !== null) {
+                setUserNumber(data.userNumber);
+                localStorage.setItem('userNumber', data.userNumber.toString());
+              }
+            },
+            (err) => {
+              console.warn('Live user sync paused:', err);
+            }
+          );
         } else {
           setUserDoc(null);
           setUserRole('user');
@@ -257,7 +288,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setLoading(false);
       }
     });
-    return () => unsubscribe();
+    return () => {
+      if (unsubscribeDoc) unsubscribeDoc();
+      unsubscribe();
+    };
   }, []);
 
   // A Google sign-in that fell back to a redirect lands back here on a fresh page

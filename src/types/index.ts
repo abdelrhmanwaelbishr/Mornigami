@@ -221,3 +221,14 @@ export interface XPScalingConfig {
   bountiesEnabled: boolean;
 }
 
+export interface McpTokenRecord {
+  id: string;
+  uid: string;
+  label: string;
+  prefix: string;
+  allowDelete: boolean;
+  createdAt: string;
+  lastUsedAt: string | null;
+  revokedAt: string | null;
+}
+

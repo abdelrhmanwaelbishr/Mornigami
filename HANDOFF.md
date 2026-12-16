@@ -1,8 +1,8 @@
 # Mornigami Handoff & Session State
 
-**Last updated:** 2026-12-16 (`@ui-sdk/react` revamp & `@radix-ui/*` removal)
+**Last updated:** 2026-12-16 (Remote Streamable HTTP MCP `/api/mcp` + Browser WebMCP)
 **Repository:** `D:/Programming/Mornigami Files/Mornigami`
-**Working Stack:** React 19, TypeScript, Vite 5, Tailwind CSS v4 (`@tailwindcss/vite`), `@ui-sdk/react` + `@ui-sdk/core` (no Radix UI), Firebase (Auth + Firestore), Sonner (Toasts), Canvas-Confetti
+**Working Stack:** React 19, TypeScript, Vite 5, Tailwind CSS v4 (`@tailwindcss/vite`), `@ui-sdk/react` + `@ui-sdk/core`, Vercel Streamable HTTP MCP (`@modelcontextprotocol/sdk` + `firebase-admin`), Firebase (Auth + Firestore), Sonner (Toasts), Canvas-Confetti
 **Deployed:** https://mornigami.vercel.app (`origin/main` @ `ae4fcc7`; local `main` is 5 commits ahead and unpushed, HEAD `e4ee7ea`)
 
 ---
@@ -111,7 +111,7 @@ Legend: **OPEN** · **PARTIAL** · **FIXED**
 
 ## 6. Working notes (learned the hard way)
 
-- **Tokens have two writers.** `ThemeContext.applyAccentColor` writes `--m-accent` / `--m-accent-contrast` inline; `src/index.css` owns `--m-primary`, `@theme inline`, and the `--ui-*` mappings for `@ui-sdk/react`. An inline hex there silently defeats the alpha mapping.
+- **Tokens have two writers.** `ThemeContext.applyAccentColor` writes `--m-accent` / `--m-accent-contrast` inline; `src/index.css` owns `--m-primary`, `@theme inline`, and the `--ui-*` mappings inside `@layer components` (must stay above `@import "@ui-sdk/core/web.css" layer(components);` so OS dark mode does not bleed through `light-dark()`). An inline hex there silently defeats the color-mix alpha mapping.
 - **`@ui-sdk/core/web.css` defaults.** `Progress` and `Slider` default to `min-width: 12rem` (pass `min-w-0`), `Button`/`Trigger`/`Input` default to `h-8`, and `SwitchThumb` uses `margin-inline-start: auto` on `data-checked` (wrappers in `src/components/ui/` already override these).
 - **`text-foreground` is not a colour** in this Tailwind config — it silently inherits. Use `text-text-primary`.
 - **Never round-trip non-ASCII files through `Set-Content`** (it rewrote `UI-ROADMAP.md` as ANSI and broke the em dashes). Use the editor/write tool.

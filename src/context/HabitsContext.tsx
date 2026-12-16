@@ -10,7 +10,7 @@ interface HabitsContextType {
   addHabit: (habit: Omit<Habit, 'id' | 'currentStreak' | 'completedDates' | 'createdAt'>) => void;
   updateHabit: (id: string, updates: Partial<Habit>) => void;
   deleteHabit: (id: string) => void;
-  toggleHabitToday: (id: string) => boolean;
+  toggleHabitToday: (id: string, opts?: { awardXp?: boolean }) => boolean;
   logHabitTime: (id: string, seconds: number) => void;
   isHabitCompletedToday: (habit: Habit) => boolean;
 }
@@ -114,7 +114,8 @@ export const HabitsProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return habit.completedDates.includes(today);
   };
 
-  const toggleHabitToday = (id: string): boolean => {
+  const toggleHabitToday = (id: string, opts?: { awardXp?: boolean }): boolean => {
+    const awardXp = opts?.awardXp !== false;
     const today = getTodayDateStr();
     let completedNow = false;
     let alreadyRewarded = false;
@@ -138,8 +139,8 @@ export const HabitsProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       return {
         ...habit,
         completedDates: newCompletedDates,
-        // Once a day's XP is paid, un-ticking must not arm it again.
-        lastRewardedDate: completedNow ? today : habit.lastRewardedDate,
+        // Once a day's XP is paid, un-ticking must not arm it again; agent folds leave it untouched.
+        lastRewardedDate: completedNow && awardXp ? today : habit.lastRewardedDate,
         currentStreak: computeStreak(newCompletedDates),
         lastCompletedDate: completedNow ? today : habit.lastCompletedDate,
       };
@@ -147,7 +148,7 @@ export const HabitsProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     saveHabits(updated);
 
-    if (completedNow) {
+    if (completedNow && awardXp) {
       if (!alreadyRewarded) gainXP(50, 'Habit Completed');
       else toast.success("You've already claimed today's XP!");
     }

@@ -158,7 +158,7 @@ export const Habits: React.FC = () => {
                 <li key={habit.id} className="flex items-center gap-3 px-4 py-2.5 sm:px-5">
                   <TaskTick
                     done={completed}
-                    onToggle={() => toggleHabitToday(habit.id)}
+                    onToggle={(source) => toggleHabitToday(habit.id, { awardXp: source !== 'agent' })}
                     label={`${completed ? 'Undo' : 'Mark'} ${habit.title} for today`}
                   />
 

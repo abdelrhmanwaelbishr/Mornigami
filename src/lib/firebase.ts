@@ -24,6 +24,7 @@ import {
   query,
   where,
   runTransaction,
+  onSnapshot,
 } from 'firebase/firestore';
 
 const firebaseConfig = {
@@ -56,6 +57,7 @@ export {
   query,
   where,
   runTransaction,
+  onSnapshot,
   GoogleAuthProvider,
   signInWithPopup,
   signInWithRedirect,

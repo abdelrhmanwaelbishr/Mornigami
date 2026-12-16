@@ -282,7 +282,7 @@ export const Todo: React.FC = () => {
                       >
                         <TaskTick
                           done={task.completed}
-                          onToggle={() => toggleTask(task.id)}
+                          onToggle={(source) => toggleTask(task.id, { awardXp: source !== 'agent' })}
                           label={
                             task.completed
                               ? `Mark "${task.title}" pending`

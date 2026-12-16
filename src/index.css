@@ -162,22 +162,6 @@
     --m-accent: 37 99 235;
     --m-accent-contrast: 255 255 255;
 
-    --ui-background: rgb(var(--m-surface));
-    --ui-foreground: rgb(var(--m-text-primary));
-    --ui-muted: rgb(var(--m-bg));
-    --ui-muted-foreground: rgb(var(--m-text-secondary));
-    --ui-border: rgb(var(--m-border));
-    --ui-input: rgb(var(--m-border));
-    --ui-primary: rgb(var(--m-primary));
-    --ui-primary-foreground: rgb(var(--m-primary-contrast));
-    --ui-destructive: rgb(var(--m-danger));
-    --ui-ring: rgb(var(--m-primary));
-    --ui-ring-border: rgb(var(--m-primary));
-    --ui-overlay: rgba(15, 23, 42, 0.55);
-    --ui-shadow: var(--m-shadow-lg);
-    --ui-radius: 0.75rem;
-    --ui-font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-
     --m-shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
     --m-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06), 0 2px 4px rgba(0, 0, 0, 0.04);
     --m-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.04);
@@ -214,9 +198,6 @@
     --m-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.3);
     --m-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.4);
     --m-shadow-xl: 0 24px 48px rgba(0, 0, 0, 0.6), 0 8px 16px rgba(0, 0, 0, 0.5);
-
-    --ui-overlay: rgba(0, 0, 0, 0.65);
-    --ui-shadow: var(--m-shadow-lg);
   }
 
   * {
@@ -249,6 +230,32 @@
 }
 
 @layer components {
+  /* Map @ui-sdk/core/web.css tokens above its layer(components) defaults so light/dark follow Mornigami, not OS light-dark(). */
+  :root {
+    color-scheme: light;
+    --ui-background: rgb(var(--m-surface));
+    --ui-foreground: rgb(var(--m-text-primary));
+    --ui-muted: rgb(var(--m-bg));
+    --ui-muted-foreground: rgb(var(--m-text-secondary));
+    --ui-border: rgb(var(--m-border));
+    --ui-input: rgb(var(--m-border));
+    --ui-primary: rgb(var(--m-primary));
+    --ui-primary-foreground: rgb(var(--m-primary-contrast));
+    --ui-destructive: rgb(var(--m-danger));
+    --ui-ring: rgb(var(--m-primary));
+    --ui-ring-border: rgb(var(--m-primary));
+    --ui-overlay: rgba(15, 23, 42, 0.55);
+    --ui-shadow: var(--m-shadow-lg);
+    --ui-radius: 0.75rem;
+    --ui-font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --ui-overlay: rgba(0, 0, 0, 0.65);
+    --ui-shadow: var(--m-shadow-lg);
+  }
+
   /* Preserve Tailwind's unstyled link baseline over @ui-sdk/core/web.css's bare `a` rule. */
   a {
     color: inherit;

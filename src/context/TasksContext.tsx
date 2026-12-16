@@ -9,7 +9,7 @@ interface TasksContextType {
   addTask: (title: string, category: string, dueDate: string, priority?: TaskPriority) => void;
   updateTask: (id: string, updates: Partial<Task>) => void;
   deleteTask: (id: string) => void;
-  toggleTask: (id: string) => void;
+  toggleTask: (id: string, opts?: { awardXp?: boolean }) => void;
   reorderTasks: (newTasks: Task[]) => void;
   filter: 'all' | 'pending' | 'completed';
   setFilter: (f: 'all' | 'pending' | 'completed') => void;
@@ -62,7 +62,8 @@ export const TasksProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     saveTasks(filtered);
   };
 
-  const toggleTask = (id: string) => {
+  const toggleTask = (id: string, opts?: { awardXp?: boolean }) => {
+    const awardXp = opts?.awardXp !== false;
     let becameCompleted = false;
     const now = new Date().toISOString();
     const updated = tasks.map((t) => {
@@ -80,7 +81,7 @@ export const TasksProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     saveTasks(updated);
 
-    if (becameCompleted) {
+    if (becameCompleted && awardXp) {
       gainXP(30, 'Task completed');
     }
   };

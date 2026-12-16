@@ -304,6 +304,41 @@ The migration arithmetic was proved separately rather than by clicking: a seven-
 
 ---
 
+## Session 2026-12-16 (night) — Remote Streamable HTTP MCP (`/api/mcp`) + Browser WebMCP (`@ui-sdk/react/agent`)
+
+**Goal that arrived:** `/plan /grill-me` — add an MCP to Mornigami so external personal agents can access the user's workspace (e.g., open to-do tasks and complete or create tasks on their behalf).
+
+**Decisions and why (settled via `/grill-me`):**
+- **Both Remote HTTP MCP (`/api/mcp`) and Browser WebMCP (`@ui-sdk/react/agent`).** Headless personal agents (Claude Desktop, Antigravity, Cursor, Codex, custom bots) need a 24/7 HTTP MCP endpoint that works with the browser closed, while browser-attached WebMCP agents can also operate an open tab directly via `ui-sdk`'s `createAgent` + `registerTools`.
+- **Full workspace tool surface (17 tools):** Today summary, To-Do tasks, Habits, Bounties (read-only), Finance (summary, expenses), and Playlists.
+- **Per-user revocable API keys in `/settings` (SHA-256 hashed in `mcpTokens/{hash}`).** Works for both the owner and friends without sharing a single static secret; raw `mg_...` keys are never persisted in Firestore and are shown once inside a `data-agent-secret` container so browser agents cannot read them.
+- **No XP or Points awarded when actions come from an agent.** Both `/api/mcp` mutations and browser WebMCP toggles (`details.source === 'agent'` via `TaskTick` → `TasksContext` / `HabitsContext`) leave `userXP`, `userLevel`, `points`, and `lastRewardedDate` untouched. Destructive deletes are disabled by default (`allowDelete: false` on new MCP keys; refused in WebMCP's `allow` policy).
+- **Live Firestore `onSnapshot` sync in `AuthContext.tsx`.** Previously `AuthContext` only ran `getDoc` on mount, which meant external MCP writes would not show up in an open tab and could be overwritten by stale local state.
+- **Move `--ui-*` tokens + `color-scheme` into `@layer components` in `src/index.css`.** Caught during light-mode browser verification: placing `--ui-*` in `@layer base` lost the cascade to `@import "@ui-sdk/core/web.css" layer(components);`, causing `<code>` elements to inherit OS dark-mode `light-dark(...)` backgrounds in light theme.
+
+**What changed (uncommitted in working tree for owner review):**
+- `package.json`, `package-lock.json`: added `@modelcontextprotocol/sdk` (`^1.32.2`), `zod`, and `firebase-admin`.
+- `vercel.json`: changed SPA rewrite from `/(.*)` to `/((?!api/).*)` so `/api/mcp` reaches the Vercel Serverless Function.
+- `tsconfig.node.json`: added `api/**/*.ts` and `DOM` lib so `npm run build` (`tsc -b && vite build`) typechecks the MCP server.
+- `firestore.rules`: added owner-scoped `match /mcpTokens/{tokenHash}` security rules.
+- `src/types/index.ts`: added `McpTokenRecord`.
+- `api/_lib/firebaseAdmin.ts`, `api/_lib/auth.ts`, `api/_lib/workspaceOps.ts`, `api/_lib/workspaceTools.ts`, `api/mcp.ts`: stateless Streamable HTTP MCP server (`WebStandardStreamableHTTPServerTransport` with `enableJsonResponse: true`) implementing 17 full-workspace tools over Firestore transactions with SHA-256 Bearer auth, `allowDelete` gating, and zero XP mutation.
+- `src/lib/firebase.ts`, `src/context/AuthContext.tsx`: added real-time `onSnapshot` sync for `users/{uid}`.
+- `src/lib/mcpTokens.ts`, `src/pages/Settings.tsx`: added **Agent Access (MCP)** card with endpoint copy, key creation (`label` + `allowDelete` switch), one-time `mg_...` reveal + copyable MCP JSON config, and revoke controls.
+- `src/lib/webmcp.ts`, `src/main.tsx`, `src/preview.tsx`, `src/components/ui/TaskTick.tsx`, `src/context/TasksContext.tsx`, `src/context/HabitsContext.tsx`, `src/pages/Home.tsx`, `src/pages/Todo.tsx`, `src/pages/Habits.tsx`: wired `createAgent` + `registerTools` before mount and propagated `details.source` so WebMCP agent toggles skip `gainXP`.
+- `src/index.css`: moved `--ui-*` token overrides and `color-scheme` into `@layer components` after `web.css`.
+
+**What was verified, and how:**
+- `npm run build` (`tsc -b && vite build`): exited 0 cleanly after final edit (typechecking both `src/` and `api/`).
+- Automated Node self-check (`scratch/verify-mcp.ts` bundled with `esbuild` and run on Node 24): passed (`MCP_VERIFY_OK: 17 tools verified, auth + allowDelete + no-XP assertions passed`) covering `authenticateMcpRequest` (missing, revoked, valid), pure workspace operations, and real JSON-RPC `tools/list` + `tools/call` over `WebStandardStreamableHTTPServerTransport` with mock Firestore.
+- Integrated browser (`http://localhost:3000`): verified `/preview.html?p=settings&theme=light` (`1280×900`, `390×844`) and `theme=dark` (`1280×900`) — **Agent Access (MCP)** card, **Copy URL** toast, crisp light-mode endpoint contrast after the `@layer components` fix, zero console/page errors, zero horizontal overflow.
+- **Not checked:** live end-to-end `/api/mcp` against deployed Vercel + real Firestore (requires adding `FIREBASE_SERVICE_ACCOUNT_JSON` in Vercel and running `firebase deploy --only firestore:rules`); live signed-in key creation/revocation flow in `/settings`; direct `window.__mornigamiAgent.act()` execution in browser (blocked by the browser subagent's Worker sandbox forbidding `page.evaluate`/`window`).
+
+**Risks / required deployment steps for the owner:**
+- Before `/api/mcp` works in production, add `FIREBASE_SERVICE_ACCOUNT_JSON` to Vercel Environment Variables, deploy updated `firestore.rules` (`firebase deploy --only firestore:rules`), and push/deploy this commit.
+
+---
+
 ## 7. Commit ledger
 
 | Commit | Intent |
@@ -328,6 +363,7 @@ The migration arithmetic was proved separately rather than by clicking: a seven-
 | `eac8302` | sidebar as an index of hairline rows; brand row meets the top bar; preview harness honours the route |
 | `5b35b3b` | habits pay the +50 XP once per day, not once per tick — re-ticking says so instead of paying again |
 | `e4ee7ea` | five owner-reported defects: finance cycle rolls, priority chip readable, friends named not uid'd, "Store", and XP split from the new Points currency |
+| `97f6799` | upgrade to React 19 + Tailwind CSS v4, install `ui-sdk`, migrate all UI primitives & shell/page controls to `@ui-sdk/react`, uninstall `@radix-ui/*` |
 
 *2026-11-18 evening: the `a9a6a7f` row above resolves to `4f1060d` in the current history — the docs commit was rewritten, so grep for its message, not its hash.*
 
@@ -347,6 +383,7 @@ The migration arithmetic was proved separately rather than by clicking: a seven-
 - **A recurring period must be recomputed, never clamped.** Clamping an expired cycle to "1 day" hid the bug behind a plausible number for months. Rolling forward from the original anchor is the only version that stays true without stored state.
 - **2026-12-16 — `@theme inline` with `--m-*` triplets and `@layer components` link reset.** Moving to Tailwind v4 + `ui-sdk` puts theme definitions in `src/index.css`; keeping raw triplets on `--m-*` avoids circular references with Tailwind's `--color-*` namespace, and resetting `a` in `@layer components` preserves Mornigami's un-underlined navigation over `web.css`'s bare `a` rule.
 - **2026-12-16 (evening) — Revamp UI primitives & hand-rolled controls onto `@ui-sdk/react`.** Kept `src/components/ui/*` names and `DESIGN.md` visuals while replacing all 7 `@radix-ui/*` packages and hand-rolled `ConfirmContext`, `MobileNav` drawer, `FocusAudioPlayer` popover/slider/track switcher, `Pomodoro` mode switcher, and `Login` password fields with `@ui-sdk/react` primitives.
+- **2026-12-16 (night) — Remote HTTP MCP (`/api/mcp`) + Browser WebMCP with zero agent XP.** Added a stateless Vercel Streamable HTTP MCP server backed by Firebase Admin and per-user SHA-256 hashed tokens in `mcpTokens/{hash}`, live `onSnapshot` sync in `AuthContext`, and `@ui-sdk/react/agent` WebMCP registration; agent actions never award XP or Points and deletes are opt-in per key. `--ui-*` tokens live in `@layer components` in `src/index.css` so they override `web.css`'s `light-dark()` defaults.
 
 ---
 
