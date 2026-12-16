@@ -255,8 +255,8 @@ export const Store: React.FC = () => {
       </div>
 
       {/* Tabs */}
-      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="w-full">
-        <TabsList className="flex h-auto w-full flex-wrap p-1 sm:inline-flex sm:w-auto">
+      <Tabs value={activeTab} onValueChange={(v) => { if (v) setActiveTab(v as any); }} className="w-full">
+        <TabsList aria-label="Store categories" className="flex h-auto w-full flex-wrap p-1 sm:inline-flex sm:w-auto">
           <TabsTrigger
             value="colors"
             className={cn(

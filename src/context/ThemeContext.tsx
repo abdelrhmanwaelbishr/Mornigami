@@ -34,16 +34,16 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const applyAccentColor = (color: string) => {
     const root = document.documentElement;
     if (!color) {
-      root.style.removeProperty('--color-accent');
-      root.style.removeProperty('--color-accent-contrast');
+      root.style.removeProperty('--m-accent');
+      root.style.removeProperty('--m-accent-contrast');
       return;
     }
     const channels = hexToChannels(color);
     const [r, g, b] = channels.split(' ').map(Number);
     // Pastel accents need dark ink on top; a dark accent keeps white.
     const wantsDarkInk = 0.299 * r + 0.587 * g + 0.114 * b > 150;
-    root.style.setProperty('--color-accent', channels);
-    root.style.setProperty('--color-accent-contrast', wantsDarkInk ? '15 23 42' : '255 255 255');
+    root.style.setProperty('--m-accent', channels);
+    root.style.setProperty('--m-accent-contrast', wantsDarkInk ? '15 23 42' : '255 255 255');
   };
 
   useEffect(() => {

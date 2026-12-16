@@ -49,6 +49,7 @@ createRoot(document.getElementById('root')!).render(
       <MemoryRouter initialEntries={[key === 'home' ? '/' : `/${key}`]}>
         <Routes>
           <Route path="/" element={<MainLayout />}>
+            <Route index element={<Page />} />
             <Route path="*" element={<Page />} />
           </Route>
         </Routes>

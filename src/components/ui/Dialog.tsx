@@ -1,71 +1,88 @@
 import * as React from 'react';
-import * as DialogPrimitive from '@radix-ui/react-dialog';
+import {
+  Dialog as UiDialog,
+  DialogBackdrop,
+  DialogClose as UiDialogClose,
+  DialogContent as UiDialogContent,
+  DialogDescription as UiDialogDescription,
+  DialogTitle as UiDialogTitle,
+  DialogTrigger as UiDialogTrigger,
+} from '@ui-sdk/react/dialog';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-const Dialog = DialogPrimitive.Root;
-const DialogTrigger = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Trigger>
->(({ className, ...props }, ref) => (
-  <DialogPrimitive.Trigger
-    ref={ref}
-    className={cn('cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2', className)}
-    {...props}
-  />
-));
-DialogTrigger.displayName = DialogPrimitive.Trigger.displayName;
-const DialogPortal = DialogPrimitive.Portal;
-const DialogClose = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Close>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Close>
->(({ className, ...props }, ref) => (
-  <DialogPrimitive.Close
-    ref={ref}
-    className={cn('cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2', className)}
-    {...props}
-  />
-));
-DialogClose.displayName = DialogPrimitive.Close.displayName;
+const Dialog = UiDialog;
 
-const DialogOverlay = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Overlay>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>
+const DialogTrigger = React.forwardRef<
+  HTMLButtonElement,
+  React.ComponentProps<typeof UiDialogTrigger>
 >(({ className, ...props }, ref) => (
-  <DialogPrimitive.Overlay
+  <UiDialogTrigger
     ref={ref}
     className={cn(
-      'fixed inset-0 z-50 bg-black/60 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+      'cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
       className
     )}
     {...props}
   />
 ));
-DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
+DialogTrigger.displayName = 'DialogTrigger';
+
+const DialogClose = React.forwardRef<
+  HTMLButtonElement,
+  React.ComponentProps<typeof UiDialogClose>
+>(({ className, ...props }, ref) => (
+  <UiDialogClose
+    ref={ref}
+    className={cn(
+      'cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
+      className
+    )}
+    {...props}
+  />
+));
+DialogClose.displayName = 'DialogClose';
+
+const DialogOverlay = React.forwardRef<
+  HTMLDivElement,
+  React.ComponentProps<typeof DialogBackdrop>
+>(({ className, ...props }, ref) => (
+  <DialogBackdrop
+    ref={ref}
+    className={cn(
+      'fixed inset-0 z-50 bg-black/60 backdrop-blur-sm transition-opacity duration-200 data-starting-style:opacity-0 data-ending-style:opacity-0',
+      className
+    )}
+    {...props}
+  />
+));
+DialogOverlay.displayName = 'DialogOverlay';
 
 const DialogContent = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
+  HTMLDivElement,
+  Omit<React.ComponentProps<typeof UiDialogContent>, 'children'> & { children?: React.ReactNode }
 >(({ className, children, ...props }, ref) => (
-  <DialogPortal>
+  <>
     <DialogOverlay />
-    <DialogPrimitive.Content
+    <UiDialogContent
       ref={ref}
       className={cn(
-        'fixed left-[50%] top-[50%] z-50 grid w-[calc(100vw-28px)] sm:w-full max-w-lg max-h-[88vh] overflow-y-auto translate-x-[-50%] translate-y-[-50%] gap-4 border border-border bg-surface p-4 sm:p-6 shadow-xl duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] rounded-2xl',
+        'z-50 grid w-[min(32rem,calc(100vw-28px))] max-h-[88vh] overflow-y-auto gap-4 rounded-2xl border border-border bg-surface p-4 sm:p-6 text-text-primary shadow-xl transition-[opacity,scale] duration-200 data-starting-style:opacity-0 data-starting-style:scale-95 data-ending-style:opacity-0 data-ending-style:scale-95',
         className
       )}
       {...props}
     >
       {children}
-      <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm cursor-pointer opacity-70 transition-opacity duration-200 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-background data-[state=open]:text-text-secondary">
-        <X className="h-4 w-4" />
-        <span className="sr-only">Close</span>
-      </DialogPrimitive.Close>
-    </DialogPrimitive.Content>
-  </DialogPortal>
+      <UiDialogClose
+        aria-label="Close"
+        className="absolute right-4 top-4 flex h-7 w-7 cursor-pointer items-center justify-center rounded-sm border-0 bg-transparent p-0 text-text-secondary opacity-70 transition-opacity duration-200 hover:bg-background hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none"
+      >
+        <X className="h-4 w-4" aria-hidden="true" />
+      </UiDialogClose>
+    </UiDialogContent>
+  </>
 ));
-DialogContent.displayName = DialogPrimitive.Content.displayName;
+DialogContent.displayName = 'DialogContent';
 
 const DialogHeader = ({
   className,
@@ -96,10 +113,10 @@ const DialogFooter = ({
 DialogFooter.displayName = 'DialogFooter';
 
 const DialogTitle = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Title>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
+  HTMLHeadingElement,
+  React.ComponentProps<typeof UiDialogTitle>
 >(({ className, ...props }, ref) => (
-  <DialogPrimitive.Title
+  <UiDialogTitle
     ref={ref}
     className={cn(
       'font-display text-lg font-bold leading-none tracking-tight',
@@ -108,23 +125,22 @@ const DialogTitle = React.forwardRef<
     {...props}
   />
 ));
-DialogTitle.displayName = DialogPrimitive.Title.displayName;
+DialogTitle.displayName = 'DialogTitle';
 
 const DialogDescription = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Description>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description>
+  HTMLParagraphElement,
+  React.ComponentProps<typeof UiDialogDescription>
 >(({ className, ...props }, ref) => (
-  <DialogPrimitive.Description
+  <UiDialogDescription
     ref={ref}
     className={cn('text-sm text-text-secondary', className)}
     {...props}
   />
 ));
-DialogDescription.displayName = DialogPrimitive.Description.displayName;
+DialogDescription.displayName = 'DialogDescription';
 
 export {
   Dialog,
-  DialogPortal,
   DialogOverlay,
   DialogClose,
   DialogTrigger,

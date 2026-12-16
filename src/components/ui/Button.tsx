@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Slot } from '@radix-ui/react-slot';
+import { Button as UiButton, type ButtonProps as UiButtonProps } from '@ui-sdk/react/button';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
@@ -13,13 +13,13 @@ const buttonVariants = cva(
         destructive:
           'bg-danger text-white shadow-sm hover:bg-danger/90',
         outline:
-          'border border-border bg-surface hover:bg-background hover:text-text-primary',
+          'border border-border bg-surface text-text-primary hover:bg-background hover:text-text-primary',
         secondary:
           'bg-surface text-text-primary border border-border shadow-sm hover:bg-background',
         ghost:
-          'hover:bg-surface hover:text-text-primary',
+          'bg-transparent border-transparent text-text-primary hover:bg-surface hover:text-text-primary',
         link:
-          'text-primary underline-offset-4 hover:underline',
+          'bg-transparent border-transparent text-primary underline-offset-4 hover:underline',
       },
       size: {
         default: 'h-10 px-4 py-2',
@@ -35,25 +35,17 @@ const buttonVariants = cva(
   }
 );
 
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
-  asChild?: boolean;
-}
+export type ButtonProps = UiButtonProps & VariantProps<typeof buttonVariants>;
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : 'button';
-    return (
-      <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
-        ref={ref}
-        {...props}
-      />
-    );
-  }
+  ({ className, variant, size, ...props }, ref) => (
+    <UiButton
+      ref={ref}
+      className={cn(buttonVariants({ variant, size }), className)}
+      {...props}
+    />
+  )
 );
 Button.displayName = 'Button';
 
 export { Button, buttonVariants };
-

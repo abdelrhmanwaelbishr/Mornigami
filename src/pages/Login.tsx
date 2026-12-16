@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { PasswordInput, PasswordInputControl, PasswordInputToggle } from '@ui-sdk/react/password-input';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { readAuthError, googleAuthErrorMessage, signInErrorMessage } from '@/lib/authErrors';
@@ -376,36 +377,37 @@ export const Login: React.FC = () => {
                         Forgot password?
                       </button>
                     </div>
-                    <div className="relative">
-                      <input
+                    <PasswordInput
+                      value={password}
+                      onValueChange={(val) => {
+                        setPassword(val);
+                        clearFieldError('password');
+                      }}
+                      visible={showPassword}
+                      onVisibleChange={setShowPassword}
+                      autoComplete="current-password"
+                      className="flex h-[44px] w-full min-w-0 items-center rounded-[12px] border border-[var(--auth-border)] bg-[var(--auth-field)] pl-[14px] pr-0 text-[16px] text-[var(--auth-ink)] transition-[border-color,background-color] duration-180 hover:border-[var(--auth-border-strong)] focus-within:border-[var(--auth-primary)] data-invalid:border-[var(--auth-danger)]"
+                    >
+                      <PasswordInputControl
                         ref={passwordRef}
                         id="signin-password"
-                        name="password"
-                        type={showPassword ? 'text' : 'password'}
-                        autoComplete="current-password"
-                        className="auth-input auth-input-action"
-                        value={password}
-                        onChange={(event) => {
-                          setPassword(event.target.value);
-                          clearFieldError('password');
-                        }}
+                        className="h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-[16px] text-[var(--auth-ink)] caret-[var(--auth-primary)] outline-none"
                         aria-invalid={fieldErrors.password ? true : undefined}
                         aria-describedby={fieldErrors.password ? 'signin-password-error' : undefined}
                       />
-                      <button
-                        type="button"
-                        className="auth-eye"
-                        onClick={() => setShowPassword((visible) => !visible)}
+                      <PasswordInputToggle
                         aria-label="Show password"
-                        aria-pressed={showPassword}
+                        className="relative flex h-[44px] w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-[12px] border-0 bg-transparent p-0 text-[var(--auth-subtle)] transition-colors duration-180 hover:text-[var(--auth-link)]"
                       >
-                        {showPassword ? (
-                          <EyeOff className="h-[18px] w-[18px]" aria-hidden="true" />
-                        ) : (
-                          <Eye className="h-[18px] w-[18px]" aria-hidden="true" />
-                        )}
-                      </button>
-                    </div>
+                        {(state) =>
+                          state.visible ? (
+                            <EyeOff className="h-[18px] w-[18px]" aria-hidden="true" />
+                          ) : (
+                            <Eye className="h-[18px] w-[18px]" aria-hidden="true" />
+                          )
+                        }
+                      </PasswordInputToggle>
+                    </PasswordInput>
                     {fieldErrors.password && (
                       <p id="signin-password-error" className="auth-field-error">
                         {fieldErrors.password}
@@ -534,36 +536,37 @@ export const Login: React.FC = () => {
                       </label>
                       <span className="auth-label-hint">At least 6 characters</span>
                     </div>
-                    <div className="relative">
-                      <input
+                    <PasswordInput
+                      value={password}
+                      onValueChange={(val) => {
+                        setPassword(val);
+                        clearFieldError('password');
+                      }}
+                      visible={showPassword}
+                      onVisibleChange={setShowPassword}
+                      autoComplete="new-password"
+                      className="flex h-[44px] w-full min-w-0 items-center rounded-[12px] border border-[var(--auth-border)] bg-[var(--auth-field)] pl-[14px] pr-0 text-[16px] text-[var(--auth-ink)] transition-[border-color,background-color] duration-180 hover:border-[var(--auth-border-strong)] focus-within:border-[var(--auth-primary)] data-invalid:border-[var(--auth-danger)]"
+                    >
+                      <PasswordInputControl
                         ref={passwordRef}
                         id="signup-password"
-                        name="password"
-                        type={showPassword ? 'text' : 'password'}
-                        autoComplete="new-password"
-                        className="auth-input auth-input-action"
-                        value={password}
-                        onChange={(event) => {
-                          setPassword(event.target.value);
-                          clearFieldError('password');
-                        }}
+                        className="h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-[16px] text-[var(--auth-ink)] caret-[var(--auth-primary)] outline-none"
                         aria-invalid={fieldErrors.password ? true : undefined}
                         aria-describedby={fieldErrors.password ? 'signup-password-error' : undefined}
                       />
-                      <button
-                        type="button"
-                        className="auth-eye"
-                        onClick={() => setShowPassword((visible) => !visible)}
+                      <PasswordInputToggle
                         aria-label="Show new password"
-                        aria-pressed={showPassword}
+                        className="relative flex h-[44px] w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-[12px] border-0 bg-transparent p-0 text-[var(--auth-subtle)] transition-colors duration-180 hover:text-[var(--auth-link)]"
                       >
-                        {showPassword ? (
-                          <EyeOff className="h-[18px] w-[18px]" aria-hidden="true" />
-                        ) : (
-                          <Eye className="h-[18px] w-[18px]" aria-hidden="true" />
-                        )}
-                      </button>
-                    </div>
+                        {(state) =>
+                          state.visible ? (
+                            <EyeOff className="h-[18px] w-[18px]" aria-hidden="true" />
+                          ) : (
+                            <Eye className="h-[18px] w-[18px]" aria-hidden="true" />
+                          )
+                        }
+                      </PasswordInputToggle>
+                    </PasswordInput>
                     {fieldErrors.password && (
                       <p id="signup-password-error" className="auth-field-error">
                         {fieldErrors.password}

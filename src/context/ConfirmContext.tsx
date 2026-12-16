@@ -1,12 +1,13 @@
 import React, { createContext, useContext, useState, useCallback, useRef } from 'react';
 import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from '@/components/ui/Dialog';
-import { Button } from '@/components/ui/Button';
+  AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from '@ui-sdk/react/alert-dialog';
+import { buttonVariants } from '@/components/ui/Button';
 import { AlertTriangle, AlertCircle, Info, HelpCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -86,25 +87,25 @@ export const ConfirmProvider: React.FC<{ children: React.ReactNode }> = ({ child
         return {
           icon: <AlertTriangle className="w-5 h-5 text-danger" />,
           iconBg: 'bg-rose-500/10 text-danger border border-rose-500/20',
-          confirmBtn: 'bg-danger hover:bg-danger/90 text-white shadow-xs',
+          confirmBtn: 'bg-danger hover:bg-danger/90 text-white shadow-xs border-transparent',
         };
       case 'warning':
         return {
           icon: <AlertCircle className="w-5 h-5 text-warning" />,
           iconBg: 'bg-amber-500/10 text-warning border border-amber-500/20',
-          confirmBtn: 'bg-warning hover:bg-warning/90 text-slate-900 shadow-xs',
+          confirmBtn: 'bg-warning hover:bg-warning/90 text-slate-900 shadow-xs border-transparent',
         };
       case 'info':
         return {
           icon: <Info className="w-5 h-5 text-secondary" />,
           iconBg: 'bg-sky-500/10 text-secondary border border-sky-500/20',
-          confirmBtn: 'bg-secondary hover:bg-secondary/90 text-white shadow-xs',
+          confirmBtn: 'bg-secondary hover:bg-secondary/90 text-white shadow-xs border-transparent',
         };
       default:
         return {
           icon: <HelpCircle className="w-5 h-5 text-primary" />,
           iconBg: 'bg-primary/10 text-primary border border-primary/20',
-          confirmBtn: 'bg-primary text-primary-contrast shadow-xs',
+          confirmBtn: 'bg-primary text-primary-contrast shadow-xs border-transparent',
         };
     }
   };
@@ -115,42 +116,51 @@ export const ConfirmProvider: React.FC<{ children: React.ReactNode }> = ({ child
     <ConfirmContext.Provider value={confirm}>
       {children}
 
-      <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose(false)}>
-        <DialogContent className="max-w-md w-[calc(100vw-28px)] sm:w-full p-5 sm:p-6 bg-surface border border-border rounded-2xl shadow-2xl">
+      <AlertDialog
+        open={isOpen}
+        onOpenChange={(open, details) => {
+          if (!open) handleClose(details.returnValue === 'confirm');
+        }}
+      >
+        <AlertDialogBackdrop className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm transition-opacity duration-200 data-starting-style:opacity-0 data-ending-style:opacity-0" />
+        <AlertDialogContent className="z-50 grid w-[min(28rem,calc(100vw-28px))] max-h-[88vh] overflow-y-auto gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-6 text-text-primary shadow-2xl transition-[opacity,scale] duration-200 data-starting-style:opacity-0 data-starting-style:scale-95 data-ending-style:opacity-0 data-ending-style:scale-95">
           <div className="flex items-start gap-4">
             <div className={cn('p-3 rounded-2xl shrink-0 flex items-center justify-center', styles.iconBg)}>
               {styles.icon}
             </div>
             <div className="space-y-1 flex-1 min-w-0 pt-0.5">
-              <DialogTitle className="text-base sm:text-lg font-display font-bold text-text-primary tracking-tight">
+              <AlertDialogTitle className="text-base sm:text-lg font-display font-bold text-text-primary tracking-tight">
                 {config.title}
-              </DialogTitle>
-              <DialogDescription className="text-xs sm:text-sm text-text-secondary leading-relaxed break-words">
+              </AlertDialogTitle>
+              <AlertDialogDescription className="text-xs sm:text-sm text-text-secondary leading-relaxed break-words">
                 {config.message}
-              </DialogDescription>
+              </AlertDialogDescription>
             </div>
           </div>
 
-          <DialogFooter className="flex items-center justify-end gap-2 pt-4 border-t border-border mt-2">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => handleClose(false)}
-              className="h-9 px-4 text-xs font-bold rounded-xl"
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-4 border-t border-border mt-2">
+            <AlertDialogClose
+              className={cn(
+                buttonVariants({ variant: 'secondary' }),
+                'h-9 px-4 text-xs font-bold rounded-xl'
+              )}
             >
               {config.cancelText || 'Cancel'}
-            </Button>
-            <Button
-              type="button"
-              onClick={() => handleClose(true)}
-              className={cn('h-9 px-4 text-xs font-bold rounded-xl transition-all', styles.confirmBtn)}
+            </AlertDialogClose>
+            <AlertDialogClose
+              value="confirm"
+              className={cn(
+                buttonVariants(),
+                'h-9 px-4 text-xs font-bold rounded-xl transition-all',
+                styles.confirmBtn
+              )}
               autoFocus
             >
               {config.confirmText || 'Confirm'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+            </AlertDialogClose>
+          </div>
+        </AlertDialogContent>
+      </AlertDialog>
     </ConfirmContext.Provider>
   );
 };

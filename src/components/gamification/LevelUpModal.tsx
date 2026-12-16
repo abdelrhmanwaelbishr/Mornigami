@@ -15,7 +15,7 @@ export const LevelUpModal: React.FC = () => {
   const { levelUpModalOpen, closeLevelUpModal, newLevelAchieved } = useGamification();
 
   return (
-    <Dialog open={levelUpModalOpen} onOpenChange={closeLevelUpModal}>
+    <Dialog open={levelUpModalOpen} onOpenChange={(open) => { if (!open) closeLevelUpModal(); }}>
       <DialogContent className="max-w-sm text-center p-6 motion-safe:animate-modal-pop">
         <DialogHeader className="text-center sm:text-center">
           <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-warning/15 ring-1 ring-warning/40 shadow-sm">

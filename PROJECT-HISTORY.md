@@ -230,6 +230,80 @@ The migration arithmetic was proved separately rather than by clicking: a seven-
 
 ---
 
+## Session 2026-12-16 — React 19, Tailwind CSS v4, and `ui-sdk` setup
+
+**Goal that arrived:** Set up `ui-sdk` in this Vite + React project (`@ui-sdk/react` and `@ui-sdk/core`, requiring React 19+), import its layered styles with Tailwind CSS, add the `ui-sdk` doc pointer to `AGENTS.md`, install the `ui-sdk` skill, and verify `npm run build`.
+
+**Decisions and why:**
+- **Upgrade Mornigami to React 19 + Tailwind CSS v4 (owner-approved).** `@ui-sdk/react@0.1.0-beta.25` requires `react >= 19`, `react-dom >= 19`, and `@types/react >= 19.2.10`, and `ui-sdk`'s `@layer ui-sdk` + `@import "tailwindcss"` + `layer(components)` stylesheet order is built for Tailwind CSS v4. The owner chose upgrading Mornigami to both React 19 and Tailwind v4 rather than staying on Tailwind v3 or starting a separate repo.
+- **Tailwind v4 via `@tailwindcss/vite` instead of PostCSS.** Vite `5.4.3` satisfies `@tailwindcss/vite@4.3.5`'s `vite >= 5.2.0` peer, so removing `postcss`, `autoprefixer`, `postcss.config.js`, and `tailwind.config.js` in favor of `@tailwindcss/vite` avoids an extra PostCSS layer.
+- **Rename Mornigami channel-triplet tokens from `--color-*` to `--m-*` (and `--shadow-*` to `--m-shadow-*`).** In Tailwind v4, `--color-*` and `--shadow-*` inside `@theme inline` define the utility theme namespace. Keeping raw triplets under `--color-*` would collide with `@theme inline` (`--color-primary: rgb(var(--color-primary))` would be circular). Renaming `:root`/`.dark` triplets to `--m-*` and updating the three direct `var(--color-*)` call sites (`ThemeContext.tsx`, `Pomodoro.tsx`, `Sidebar.tsx`) keeps `@theme inline` clean and preserves alpha-modifier support (`color-mix(...)`).
+- **Restore Tailwind's unstyled `<a>` baseline inside `@layer components`.** `@import "@ui-sdk/core/web.css" layer(components);` brings in `a { color: var(--ui-foreground); text-decoration: underline; }`, which sits in `@layer components` and overrode Tailwind v4's `@layer base` link reset — causing sidebar and bottom-nav links to render underlined. Adding `a { color: inherit; text-decoration: inherit; }` inside `@layer components` after `@import` keeps the exact three `@import` lines requested while preserving Mornigami's un-underlined nav/ledger links (Tailwind `underline` / `hover:underline` utilities in `@layer utilities` still win).
+- **Add `<Route index element={<Page />} />` in `src/preview.tsx`.** `preview.html?p=home` used `MemoryRouter` at `/` while `preview.tsx` only mounted `<Route path="*" element={<Page />} />` inside `MainLayout`, leaving `<main>` blank on `?p=home`. Adding the `index` child route fixed `?p=home` previewing.
+
+**What changed (uncommitted in working tree for owner review):**
+- `package.json`, `package-lock.json`: upgraded `react` & `react-dom` to `^19.3.1`, `@types/react` to `^19.3.4`, `@types/react-dom` to `^19.3.0`; installed `@ui-sdk/react` & `@ui-sdk/core` (`^0.1.0-beta.25`), `tailwindcss` & `@tailwindcss/vite` (`^4.3.5`); removed `autoprefixer` and `postcss`.
+- Deleted `postcss.config.js` and `tailwind.config.js`.
+- `vite.config.ts`: registered `tailwindcss()` plugin.
+- `src/index.css`: started with `@import "@ui-sdk/core/layer.css";`, `@import "tailwindcss";`, `@import "@ui-sdk/core/web.css" layer(components);`, added `@custom-variant dark (&:where(.dark, .dark *));`, `@theme inline` with all Mornigami color/font/radius/shadow/animation tokens and keyframes, renamed raw tokens to `--m-*` / `--m-shadow-*`, and added `@layer components` link reset.
+- `src/context/ThemeContext.tsx`, `src/pages/Pomodoro.tsx`, `src/components/layout/Sidebar.tsx`: updated direct `--color-*` variable references to `--m-*`.
+- `src/preview.tsx`: added `<Route index element={<Page />} />`.
+- `AGENTS.md`: added the `## ui-sdk` instruction block.
+- `.agents/skills/ui-sdk`, `skills-lock.json`: installed via `npx skills@latest add vercel-labs/ui --skill ui-sdk -y`.
+
+**What was verified, and how:**
+- `npm run build` (`tsc -b && vite build`): exited 0 cleanly (`dist/assets/index-BIfGC9J4.css` 172.99 kB, verified `@layer ui-sdk`, `@layer components`, `[data-slot=button]`, `--m-bg`, and `color-mix` rules present).
+- Integrated browser (`browser` subagent against `http://localhost:3000`):
+  - `preview.html?p=home&theme=light` at `1280x900`, `768x900`, `390x844`: full Home ledger rendered in `<main>`, hairline borders, Fraunces numerals, zero nav/link underlines, zero horizontal overflow, zero console/page errors.
+  - `preview.html?p=home&theme=dark` at `1280x900` and `390x844`: dark Home ledger rendered cleanly with readable ink, hairline borders, high-contrast `Sign In` button, zero nav/link underlines, zero console/page errors.
+  - `/login` at `1280x900` and `390x844` (tested prior to the final `@layer components` `a` reset): rendered cleanly with working theme toggle and zero console/page errors (note: an external SoundHelix MP3 probe aborted once on step 15).
+- **Not checked:** authenticated pages other than Home (`habits`, `todo`, `pomodoro`, `finance`, `playlist`, `store`, `community`, `settings`, `admin`) and `/login` after the `@layer components` `a` reset; live Firestore interactions; Firefox/Safari; runtime rendering of a new `@ui-sdk/react` component (none added yet).
+
+**Risks for the next agent:**
+- Adding `@ui-sdk/react` components later will use `@ui-sdk/core/web.css` defaults styled via `--ui-*` tokens, which remain independent of Mornigami's `--m-*` tokens.
+- Any link expecting `@ui-sdk/core/web.css`'s default underline must pass an explicit `underline` utility (since `@layer components` restores Tailwind's `text-decoration: inherit` baseline on bare `a`).
+- `tailwind.config.js` is gone; any new color/shadow/animation tokens belong in `@theme inline` in `src/index.css`, and raw channel triplets belong in `:root` / `.dark` under `--m-*`.
+
+---
+
+## Session 2026-12-16 (evening) — `@ui-sdk/react` component revamp & `@radix-ui/*` removal
+
+**Goal that arrived:** Revamp all interactive parts of the website that can use `ui-sdk` (`@ui-sdk/react`), keeping Mornigami's ledger design intact.
+
+**Decisions and why:**
+- **Keep `src/components/ui/` wrapper names while swapping internals to `@ui-sdk/react`.** Every page imports `Button`, `Input`, `Dialog`, `DropdownMenu`, `Switch`, `Tabs`, `Progress`, `Separator`, and `TaskTick` from `@/components/ui/*`. Keeping the exported surface avoided churning unrelated page markup while migrating every Radix primitive and hand-rolled widget underneath onto `@ui-sdk/react`.
+- **Map `--ui-*` tokens to `--m-*` in `src/index.css`.** Defining `--ui-background`, `--ui-foreground`, `--ui-muted`, `--ui-muted-foreground`, `--ui-border`, `--ui-input`, `--ui-primary`, `--ui-primary-foreground`, `--ui-destructive`, `--ui-ring`, `--ui-ring-border`, `--ui-overlay`, `--ui-shadow`, `--ui-radius`, and `--ui-font-sans` inside `:root` and `.dark` keeps every `@ui-sdk/react` component aligned with both Mornigami themes automatically.
+- **Handle `Input` numeric values and wrapper `children` types once at the wrapper boundary.** `@ui-sdk/react/input` types `value` as `string`, whereas `Admin`, `Finance`, `Habits`, `Playlists`, and `Pomodoro` pass `number | ""`. Converting `value`/`defaultValue` via `toInputString` in `src/components/ui/Input.tsx` and narrowing wrapper `children` to `React.ReactNode` in `Dialog.tsx` and `DropdownMenu.tsx` avoided 30+ noisy caller casts.
+- **Drop Radix `asChild` in favor of direct `DropdownMenuTrigger` / `AlertDialogClose` elements.** `ui-sdk` uses `render` instead of `asChild`; `TopBar.tsx` and `Playlists.tsx` now render `DropdownMenuTrigger` directly, and `ConfirmContext.tsx` uses `AlertDialog` + `AlertDialogClose value="confirm"` reading `details.returnValue === 'confirm'` on `onOpenChange`.
+- **Override `web.css` structural defaults where Mornigami layout differs.** `Progress` (`min-w-0 block`) and `FocusAudioPlayer`'s `Slider` (`min-w-0 flex-1`) override `web.css`'s `min-width: 12rem`; `Switch` resets `ms-0 data-checked:ms-0` so `translate-x-5` stays aligned; `src/styles/login.css` scopes `:focus-visible:not([data-slot="password-input-control"])` and transfers the focus ring to `[data-slot="password-input"]:has([data-slot="password-input-control"]:focus-visible)` so `PasswordInput` shows one outer ring instead of an inner blue outline.
+
+**What changed (uncommitted in working tree for owner review):**
+- `src/index.css`: added `--ui-*` theme mappings in `:root` and `.dark`.
+- `src/components/ui/`: migrated `Button.tsx` (`@ui-sdk/react/button`), `Input.tsx` (`@ui-sdk/react/input`), `Dialog.tsx` (`@ui-sdk/react/dialog`), `DropdownMenu.tsx` (`@ui-sdk/react/menu`), `Switch.tsx` (`@ui-sdk/react/switch`), `Tabs.tsx` (`@ui-sdk/react/tabs`), `Progress.tsx` (`@ui-sdk/react/progress`), `Separator.tsx` (`@ui-sdk/react/separator`), and `TaskTick.tsx` (`@ui-sdk/react/toggle`).
+- Callers updated for `ui-sdk` props: `src/components/gamification/LevelUpModal.tsx`, `src/components/layout/TopBar.tsx`, `src/pages/Playlists.tsx`, `src/components/auth/AuthModal.tsx`, `src/pages/Store.tsx`.
+- Hand-rolled controls migrated:
+  - `src/context/ConfirmContext.tsx` → `@ui-sdk/react/alert-dialog`
+  - `src/components/layout/MobileNav.tsx` → `@ui-sdk/react/drawer` (`side="left"`, removing manual `document.body.style.overflow` lock)
+  - `src/components/layout/FocusAudioPlayer.tsx` → `@ui-sdk/react/popover` + `@ui-sdk/react/segmented-control` + `@ui-sdk/react/slider`
+  - `src/pages/Pomodoro.tsx` → `@ui-sdk/react/segmented-control` for the 3-mode timer switcher
+  - `src/pages/Login.tsx` + `src/styles/login.css` → `@ui-sdk/react/password-input` synced with `showPassword` for confirm-password parity and single outer focus ring
+- `package.json`, `package-lock.json`: uninstalled all 7 `@radix-ui/*` packages (`@radix-ui/react-dialog`, `@radix-ui/react-dropdown-menu`, `@radix-ui/react-progress`, `@radix-ui/react-separator`, `@radix-ui/react-slot`, `@radix-ui/react-switch`, `@radix-ui/react-tabs`; 43 packages removed).
+
+**What was verified, and how:**
+- `npm run build` (`tsc -b && vite build`): exited 0 cleanly after final edit (`dist/assets/index-DgAgxeUv.css` 176.79 kB, `dist/assets/index-0T7lmfFS.js` 794.29 kB).
+- Integrated browser (`browser` subagent against `http://localhost:3000`, zero console/page errors):
+  - Home (`preview.html?p=home&theme=light` at `1280x900`, `theme=dark` at `390x844`): `TaskTick` (`Toggle`) completed a task (`+30 XP · Task completed` toast, XP `2450 -> 2480`), `FocusAudioPlayer` `Popover` opened/closed cleanly (`SegmentedControl` switched tracks, `Slider` adjusted volume `50% -> 75%`; external SoundHelix/Google audio URLs logged `ERR_ABORTED`/`ERR_BLOCKED_BY_ORB` when switched quickly), `MobileNav` `Drawer` opened from the left and closed cleanly.
+  - Pomodoro (`preview.html?p=pomodoro&theme=light` at `1280x900`): `SegmentedControl` switched `Work`/`Short`/`Long` timers, `Timer durations` `Dialog` opened centered and closed cleanly.
+  - Store (`preview.html?p=store&theme=dark` at `1280x900`): `Tabs` switched across `Accent Colors`, `Origami Avatars`, and `Animated Borders`.
+  - Login (`/login` at `1280x900`, re-verified after `login.css` fix): `PasswordInput` toggled `password`/`text` with a single outer focus ring matching `Email or username`.
+- **Not checked:** `ConfirmContext` (`AlertDialog`), `TopBar` account `DropdownMenu` (unauthenticated in preview), `AuthModal`, `Switch` in `Admin`/`Playlists`, `Playlists` speed `DropdownMenu`, `Separator`, and `@ui-sdk` unit/agent tests (none exist in repo yet).
+
+**Risks for the next agent:**
+- `ConfirmContext` (`AlertDialog`), authenticated `TopBar` `DropdownMenu`, `AuthModal`, and `Switch` were verified by TypeScript compilation (`tsc -b`) and wrapper inspection, not clicked in a live signed-in session.
+- `web.css` sets `min-width: 12rem` on `progress`/`slider` and `height: 2rem` on buttons/triggers/inputs; new direct uses of `@ui-sdk/react` primitives outside `src/components/ui/` must pass explicit width/height utilities if smaller than `web.css` defaults.
+
+---
+
 ## 7. Commit ledger
 
 | Commit | Intent |
@@ -271,6 +345,8 @@ The migration arithmetic was proved separately rather than by clicking: a seven-
 - **XP measures progress; Points buy things.** Spending XP in the store meant a purchase could drop a user back a level, so the level number was not a record of work. Two currencies keep the level honest and give the store its own budget. Points are awarded per level *gained*, not per level reached, so a multi-level jump pays for each one.
 - **A uid is never a name.** Anything user-facing that could fall back to an identifier falls back to a neutral word instead ("Private folder"); an id in a name slot reads as a bug even when the data is right.
 - **A recurring period must be recomputed, never clamped.** Clamping an expired cycle to "1 day" hid the bug behind a plausible number for months. Rolling forward from the original anchor is the only version that stays true without stored state.
+- **2026-12-16 — `@theme inline` with `--m-*` triplets and `@layer components` link reset.** Moving to Tailwind v4 + `ui-sdk` puts theme definitions in `src/index.css`; keeping raw triplets on `--m-*` avoids circular references with Tailwind's `--color-*` namespace, and resetting `a` in `@layer components` preserves Mornigami's un-underlined navigation over `web.css`'s bare `a` rule.
+- **2026-12-16 (evening) — Revamp UI primitives & hand-rolled controls onto `@ui-sdk/react`.** Kept `src/components/ui/*` names and `DESIGN.md` visuals while replacing all 7 `@radix-ui/*` packages and hand-rolled `ConfirmContext`, `MobileNav` drawer, `FocusAudioPlayer` popover/slider/track switcher, `Pomodoro` mode switcher, and `Login` password fields with `@ui-sdk/react` primitives.
 
 ---
 

@@ -1,26 +1,31 @@
 import * as React from 'react';
-import * as ProgressPrimitive from '@radix-ui/react-progress';
+import {
+  Progress as UiProgress,
+  ProgressIndicator,
+  ProgressTrack,
+} from '@ui-sdk/react/progress';
 import { cn } from '@/lib/utils';
 
-const Progress = React.forwardRef<
-  React.ElementRef<typeof ProgressPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>
->(({ className, value, ...props }, ref) => (
-  <ProgressPrimitive.Root
-    ref={ref}
-    className={cn(
-      'relative h-2.5 w-full overflow-hidden rounded-full bg-border/40',
-      className
-    )}
-    {...props}
-  >
-    <ProgressPrimitive.Indicator
-      className="h-full w-full flex-1 bg-primary motion-safe:transition-all motion-safe:duration-500 motion-safe:ease-out"
-      style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
-    />
-  </ProgressPrimitive.Root>
-));
-Progress.displayName = ProgressPrimitive.Root.displayName;
+export type ProgressProps = React.ComponentProps<typeof UiProgress>;
+
+const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
+  ({ className, value, 'aria-label': ariaLabel, ...props }, ref) => (
+    <UiProgress
+      ref={ref}
+      value={value ?? 0}
+      aria-label={ariaLabel ?? 'Progress'}
+      className={cn(
+        'relative block h-2.5 w-full min-w-0 overflow-hidden rounded-full bg-border/40',
+        className
+      )}
+      {...props}
+    >
+      <ProgressTrack className="relative h-full w-full overflow-hidden rounded-full bg-transparent">
+        <ProgressIndicator className="h-full bg-primary motion-safe:transition-[width] motion-safe:duration-500 motion-safe:ease-out" />
+      </ProgressTrack>
+    </UiProgress>
+  )
+);
+Progress.displayName = 'Progress';
 
 export { Progress };
-

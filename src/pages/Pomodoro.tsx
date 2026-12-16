@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from '@ui-sdk/react/segmented-control';
 import { usePomodoro, AUDIO_TRACKS, type AudioTrackId } from '@/context/PomodoroContext';
 import { Button } from '@/components/ui/Button';
 import { Sheet } from '@/components/ui/Sheet';
@@ -196,25 +197,26 @@ export const Pomodoro: React.FC = () => {
       />
 
       <Sheet>
-        <div role="group" aria-label="Timer mode" className="grid grid-cols-3 border-b border-border">
+        <SegmentedControl
+          value={mode}
+          onValueChange={(value) => switchMode(value as keyof typeof MODE_LABEL)}
+          aria-label="Timer mode"
+          className="relative grid w-full grid-cols-3 rounded-none border-0 border-b border-border bg-transparent p-0"
+        >
+          <SegmentedControlIndicator className="hidden" />
           {MODES.map((m, i) => (
-            <button
+            <SegmentedControlItem
               key={m.id}
-              type="button"
-              onClick={() => switchMode(m.id)}
-              aria-pressed={mode === m.id}
+              value={m.id}
               className={cn(
-                'min-h-11 px-2 py-3 text-xs font-semibold transition-colors duration-200',
-                i > 0 && 'border-l border-border',
-                mode === m.id
-                  ? 'bg-background text-text-primary shadow-[inset_0_-2px_0_0_rgb(var(--color-primary))]'
-                  : 'text-text-secondary hover:bg-background hover:text-text-primary'
+                'min-h-11 h-auto rounded-none border-0 bg-transparent px-2 py-3 text-xs font-semibold text-text-secondary transition-colors duration-200 hover:bg-background hover:text-text-primary data-checked:bg-background data-checked:text-text-primary data-checked:shadow-[inset_0_-2px_0_0_rgb(var(--m-primary))]',
+                i > 0 && 'border-l border-border'
               )}
             >
               {m.label} · {settings[m.key]}m
-            </button>
+            </SegmentedControlItem>
           ))}
-        </div>
+        </SegmentedControl>
 
         <div className="px-4 py-10 text-center sm:py-12">
           <p

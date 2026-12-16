@@ -1,8 +1,8 @@
 # Mornigami Handoff & Session State
 
-**Last updated:** 2026-11-19 (fourth session — five owner defects, XP/Points split, delegated review)
+**Last updated:** 2026-12-16 (`@ui-sdk/react` revamp & `@radix-ui/*` removal)
 **Repository:** `D:/Programming/Mornigami Files/Mornigami`
-**Working Stack:** React 18, TypeScript, Vite 5, Tailwind CSS, Firebase (Auth + Firestore), Sonner (Toasts), Canvas-Confetti
+**Working Stack:** React 19, TypeScript, Vite 5, Tailwind CSS v4 (`@tailwindcss/vite`), `@ui-sdk/react` + `@ui-sdk/core` (no Radix UI), Firebase (Auth + Firestore), Sonner (Toasts), Canvas-Confetti
 **Deployed:** https://mornigami.vercel.app (`origin/main` @ `ae4fcc7`; local `main` is 5 commits ahead and unpushed, HEAD `e4ee7ea`)
 
 ---
@@ -96,6 +96,7 @@ Legend: **OPEN** · **PARTIAL** · **FIXED**
 - **`ui-taste` / `frontend-design`** — micro-interactions and anti-slop pass on a page.
 - **`graphify`** — `graphify-out/graph.json` exists; query it before re-reading pages.
 - **`rtk`** — verbose build/lint output.
+- **`ui-sdk`** — installed in `.agents/skills/ui-sdk`; follow it and read `node_modules/@ui-sdk/react/docs/llms.txt` before using `@ui-sdk/*`.
 
 ---
 
@@ -110,7 +111,8 @@ Legend: **OPEN** · **PARTIAL** · **FIXED**
 
 ## 6. Working notes (learned the hard way)
 
-- **Tokens have two writers.** `ThemeContext.applyAccentColor` writes `--color-accent` inline; the stylesheet owns `--color-primary`. An inline hex there silently defeats the alpha mapping.
+- **Tokens have two writers.** `ThemeContext.applyAccentColor` writes `--m-accent` / `--m-accent-contrast` inline; `src/index.css` owns `--m-primary`, `@theme inline`, and the `--ui-*` mappings for `@ui-sdk/react`. An inline hex there silently defeats the alpha mapping.
+- **`@ui-sdk/core/web.css` defaults.** `Progress` and `Slider` default to `min-width: 12rem` (pass `min-w-0`), `Button`/`Trigger`/`Input` default to `h-8`, and `SwitchThumb` uses `margin-inline-start: auto` on `data-checked` (wrappers in `src/components/ui/` already override these).
 - **`text-foreground` is not a colour** in this Tailwind config — it silently inherits. Use `text-text-primary`.
 - **Never round-trip non-ASCII files through `Set-Content`** (it rewrote `UI-ROADMAP.md` as ANSI and broke the em dashes). Use the editor/write tool.
 - **Vite dies on writes into `src/pages`** with `EBUSY: resource busy or locked` on the editor's `.tmpdir`; every edit round needs a server restart (`npx tsc --noEmit` first as a cheap gate).

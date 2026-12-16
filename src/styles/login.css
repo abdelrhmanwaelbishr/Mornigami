@@ -86,9 +86,14 @@ html .auth-page ::selection {
   color: #ffffff;
 }
 
-.auth-page :focus-visible {
+.auth-page :focus-visible:not([data-slot="password-input-control"]),
+.auth-page [data-slot="password-input"]:has([data-slot="password-input-control"]:focus-visible) {
   outline: 2px solid var(--auth-focus);
   outline-offset: 2px;
+}
+
+.auth-page [data-slot="password-input-control"]:focus-visible {
+  outline: none;
 }
 
 /* Column ------------------------------------------------------------------ */

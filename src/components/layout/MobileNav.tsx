@@ -1,6 +1,13 @@
 import React, { useEffect } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
+  Drawer,
+  DrawerBackdrop,
+  DrawerClose,
+  DrawerContent,
+  DrawerTitle,
+} from '@ui-sdk/react/drawer';
+import {
   ListTodo,
   Timer,
   Activity,
@@ -47,18 +54,6 @@ export const MobileNav: React.FC<MobileNavProps> = ({
   useEffect(() => {
     onOpenChange(false);
   }, [location.pathname, onOpenChange]);
-
-  // Lock body scroll when drawer is open
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [isOpen]);
 
   const handleSignOut = async () => {
     onOpenChange(false);
@@ -182,158 +177,147 @@ export const MobileNav: React.FC<MobileNavProps> = ({
         </button>
       </nav>
 
-      {/* 2. Slide-out Navigation Drawer (Sheet) */}
-      {isOpen && (
-        <div className="md:hidden fixed inset-0 z-50 flex">
-          {/* Backdrop */}
-          <div
-            onClick={() => onOpenChange(false)}
-            className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200 motion-reduce:transition-none"
-            aria-hidden="true"
-          />
-
-          {/* Slide Drawer Panel */}
-          <aside className="relative w-80 max-w-[85vw] h-full bg-surface border-r border-border flex flex-col shadow-2xl z-10 motion-safe:animate-in motion-safe:slide-in-from-left motion-safe:duration-250 motion-reduce:transition-none">
-            {/* Header */}
-            <div className="p-4 border-b border-border flex items-center justify-between">
-              <NavLink
-                to="/"
-                onClick={() => onOpenChange(false)}
-                className="flex items-center gap-2.5 rounded-xl cursor-pointer hover:opacity-90 transition-all duration-200 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface p-1 -m-1"
-              >
-                <img
-                  src={iconLogo}
-                  alt="Mornigami"
-                  className="w-8 h-8 object-contain rounded-xl shrink-0"
-                />
-                <div className="flex flex-col leading-tight">
-                  <span className="font-display font-black text-lg tracking-tight text-text-primary">
-                    Mornigami
-                  </span>
-                  <span className="text-[11px] font-semibold text-text-secondary uppercase tracking-wider">
-                    Shape your morning
-                  </span>
-                </div>
-              </NavLink>
-
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => onOpenChange(false)}
-                className="w-8 h-8 rounded-xl text-text-secondary hover:text-text-primary hover:bg-background cursor-pointer transition-all duration-200 ease-out active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-                aria-label="Close menu"
-              >
-                <X className="w-4 h-4" />
-              </Button>
-            </div>
-
-            {/* Level & XP Mini Banner */}
-            <div className="p-3 mx-3 my-2.5 bg-background rounded-2xl border border-border flex flex-col gap-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div
-                    className={cn(
-                      'w-7 h-7 rounded-full flex items-center justify-center text-sm bg-surface border border-border shrink-0 motion-safe:transition-all',
-                      activeBorder || ''
-                    )}
-                  >
-                    {activeAvatar || '🌱'}
-                  </div>
-                  <span className="text-xs font-bold text-text-primary">
-                    Level {safeLevel} Achiever
-                  </span>
-                </div>
-                <span className="text-[11px] font-semibold text-text-primary bg-primary/10 px-2 py-0.5 rounded-full tabular-nums">
-                  {safeProgress}%
+      {/* 2. Slide-out Navigation Drawer */}
+      <Drawer open={isOpen} onOpenChange={(open) => onOpenChange(open)} side="left">
+        <DrawerBackdrop className="md:hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs" />
+        <DrawerContent className="md:hidden z-50 w-80 max-w-[85vw] h-full gap-0 p-0 bg-surface border-r border-border flex flex-col shadow-2xl">
+          <DrawerTitle className="sr-only">Navigation menu</DrawerTitle>
+          {/* Header */}
+          <div className="p-4 border-b border-border flex items-center justify-between">
+            <NavLink
+              to="/"
+              onClick={() => onOpenChange(false)}
+              className="flex items-center gap-2.5 rounded-xl cursor-pointer hover:opacity-90 transition-all duration-200 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface p-1 -m-1"
+            >
+              <img
+                src={iconLogo}
+                alt="Mornigami"
+                className="w-8 h-8 object-contain rounded-xl shrink-0"
+              />
+              <div className="flex flex-col leading-tight">
+                <span className="font-display font-black text-lg tracking-tight text-text-primary">
+                  Mornigami
+                </span>
+                <span className="text-[11px] font-semibold text-text-secondary uppercase tracking-wider">
+                  Shape your morning
                 </span>
               </div>
-              <Progress value={safeProgress} className="h-1.5 motion-reduce:[&>div]:transition-none" />
-              <div className="flex justify-between text-[11px] text-text-secondary font-medium tabular-nums">
-                <span>{safeXP} XP</span>
-                <span>{safeXPNeeded} XP Needed</span>
-              </div>
-            </div>
+            </NavLink>
 
-            {/* Scrollable Navigation Links */}
-            <div className="flex-1 overflow-y-auto px-3 py-1 space-y-1">
-              {drawerLinks.map((link) => {
-                const Icon = link.icon;
-                const isActive = location.pathname === link.to;
-                return (
-                  <NavLink
-                    key={link.to}
-                    to={link.to}
-                    onClick={() => onOpenChange(false)}
-                    className={cn(
-                      'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm cursor-pointer transition-all duration-200 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
-                      isActive
-                        ? 'bg-background text-text-primary font-semibold'
-                        : 'text-text-secondary font-medium hover:bg-background hover:text-text-primary'
-                    )}
-                  >
-                    <Icon
-                      className={cn(
-                        'w-4 h-4 shrink-0 transition-transform duration-200',
-                        isActive ? 'stroke-[2.5]' : 'stroke-2'
-                      )}
-                    />
-                    <span className="truncate">{link.label}</span>
-                  </NavLink>
-                );
-              })}
-            </div>
+            <DrawerClose
+              className="w-8 h-8 rounded-xl border-0 bg-transparent p-0 text-text-secondary hover:text-text-primary hover:bg-background cursor-pointer transition-all duration-200 ease-out active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface flex items-center justify-center"
+              aria-label="Close menu"
+            >
+              <X className="w-4 h-4" />
+            </DrawerClose>
+          </div>
 
-            {/* Drawer Footer Actions */}
-            <div className="p-3 border-t border-border flex flex-col gap-2 bg-surface safe-area-pb">
-              {/* Theme toggle row */}
-              <div className="flex items-center justify-between px-2 py-1.5 bg-background rounded-xl border border-border text-xs font-semibold">
-                <span className="text-text-secondary">App Appearance</span>
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  className="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-lg bg-surface border border-border text-text-primary hover:bg-background cursor-pointer active:scale-95 transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-                  aria-label={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`}
-                >
-                  {theme === 'dark' ? (
-                    <>
-                      <Moon className="w-3.5 h-3.5 text-secondary" />
-                      <span>Dark</span>
-                    </>
-                  ) : (
-                    <>
-                      <Sun className="w-3.5 h-3.5 text-warning" />
-                      <span>Light</span>
-                    </>
+          {/* Level & XP Mini Banner */}
+          <div className="p-3 mx-3 my-2.5 bg-background rounded-2xl border border-border flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div
+                  className={cn(
+                    'w-7 h-7 rounded-full flex items-center justify-center text-sm bg-surface border border-border shrink-0 motion-safe:transition-all',
+                    activeBorder || ''
                   )}
-                </button>
+                >
+                  {activeAvatar || '🌱'}
+                </div>
+                <span className="text-xs font-bold text-text-primary">
+                  Level {safeLevel} Achiever
+                </span>
               </div>
-
-              {/* User Auth Action */}
-              {user ? (
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-xs font-bold text-danger hover:bg-danger-bg cursor-pointer transition-all duration-200 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span>Sign Out</span>
-                </button>
-              ) : (
-                <Button
-                  onClick={() => {
-                    onOpenChange(false);
-                    onOpenAuth?.();
-                  }}
-                  className="w-full h-10 rounded-xl text-xs font-bold gap-1.5 cursor-pointer transition-all duration-200 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-                >
-                  <LogIn className="w-3.5 h-3.5" />
-                  <span>Sign In / Register</span>
-                </Button>
-              )}
+              <span className="text-[11px] font-semibold text-text-primary bg-primary/10 px-2 py-0.5 rounded-full tabular-nums">
+                {safeProgress}%
+              </span>
             </div>
-          </aside>
-        </div>
-      )}
+            <Progress value={safeProgress} className="h-1.5 motion-reduce:[&>div]:transition-none" />
+            <div className="flex justify-between text-[11px] text-text-secondary font-medium tabular-nums">
+              <span>{safeXP} XP</span>
+              <span>{safeXPNeeded} XP Needed</span>
+            </div>
+          </div>
+
+          {/* Scrollable Navigation Links */}
+          <div className="flex-1 overflow-y-auto px-3 py-1 space-y-1">
+            {drawerLinks.map((link) => {
+              const Icon = link.icon;
+              const isActive = location.pathname === link.to;
+              return (
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  onClick={() => onOpenChange(false)}
+                  className={cn(
+                    'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm cursor-pointer transition-all duration-200 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
+                    isActive
+                      ? 'bg-background text-text-primary font-semibold'
+                      : 'text-text-secondary font-medium hover:bg-background hover:text-text-primary'
+                  )}
+                >
+                  <Icon
+                    className={cn(
+                      'w-4 h-4 shrink-0 transition-transform duration-200',
+                      isActive ? 'stroke-[2.5]' : 'stroke-2'
+                    )}
+                  />
+                  <span className="truncate">{link.label}</span>
+                </NavLink>
+              );
+            })}
+          </div>
+
+          {/* Drawer Footer Actions */}
+          <div className="p-3 border-t border-border flex flex-col gap-2 bg-surface safe-area-pb">
+            {/* Theme toggle row */}
+            <div className="flex items-center justify-between px-2 py-1.5 bg-background rounded-xl border border-border text-xs font-semibold">
+              <span className="text-text-secondary">App Appearance</span>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-lg bg-surface border border-border text-text-primary hover:bg-background cursor-pointer active:scale-95 transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                aria-label={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`}
+              >
+                {theme === 'dark' ? (
+                  <>
+                    <Moon className="w-3.5 h-3.5 text-secondary" />
+                    <span>Dark</span>
+                  </>
+                ) : (
+                  <>
+                    <Sun className="w-3.5 h-3.5 text-warning" />
+                    <span>Light</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            {/* User Auth Action */}
+            {user ? (
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-xs font-bold text-danger hover:bg-danger-bg cursor-pointer transition-all duration-200 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Sign Out</span>
+              </button>
+            ) : (
+              <Button
+                onClick={() => {
+                  onOpenChange(false);
+                  onOpenAuth?.();
+                }}
+                className="w-full h-10 rounded-xl text-xs font-bold gap-1.5 cursor-pointer transition-all duration-200 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>Sign In / Register</span>
+              </Button>
+            )}
+          </div>
+        </DrawerContent>
+      </Drawer>
     </>
   );
 };

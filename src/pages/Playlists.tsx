@@ -902,20 +902,19 @@ pause
 
                         {/* Speed Dropdown Menu */}
                         <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <button
-                              className="flex items-center gap-1 px-2 py-0.5 rounded-lg border border-border bg-background text-text-primary hover:border-primary transition-colors text-[11px] font-bold"
-                              title="Adjust Playback Speed calculation"
-                            >
-                              <Gauge className="w-3.5 h-3.5 text-primary" />
-                              <span>Speed: {speed}x</span>
-                            </button>
+                          <DropdownMenuTrigger
+                            className="flex h-auto items-center gap-1 px-2 py-0.5 rounded-lg border border-border bg-background text-text-primary hover:border-primary transition-colors text-[11px] font-bold"
+                            title="Adjust Playback Speed calculation"
+                          >
+                            <Gauge className="w-3.5 h-3.5 text-primary" />
+                            <span>Speed: {speed}x</span>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="start" className="w-36">
                             {[1, 1.25, 1.5, 1.75, 2].map((s) => (
                               <DropdownMenuItem
                                 key={s}
-                                onClick={() => setPlaylistSpeed(playlist.id, s)}
+                                value={String(s)}
+                                onSelect={() => setPlaylistSpeed(playlist.id, s)}
                                 className={cn(
                                   'flex items-center justify-between text-xs font-bold',
                                   speed === s && 'text-primary'
@@ -1417,7 +1416,7 @@ pause
 
       {/* Modal 4: Embedded Video Watcher Dialog */}
       {activeWatchVideo && (
-        <Dialog open={Boolean(activeWatchVideo)} onOpenChange={() => setActiveWatchVideo(null)}>
+        <Dialog open={Boolean(activeWatchVideo)} onOpenChange={(open) => { if (!open) setActiveWatchVideo(null); }}>
           <DialogContent className="max-w-4xl p-4 sm:p-6 bg-black text-white border-zinc-800">
             <div className="flex items-center justify-between pb-3">
               <h4 className="font-bold text-sm truncate max-w-xl text-zinc-200">

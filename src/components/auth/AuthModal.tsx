@@ -136,13 +136,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onOpenChange }) => {
           <Tabs
             value={mode}
             onValueChange={(val) => {
+              if (!val) return;
               setMode(val as 'signin' | 'signup');
               setError('');
               setSuccess('');
             }}
             className="w-full mt-2"
           >
-            <TabsList className="grid w-full grid-cols-2">
+            <TabsList aria-label="Authentication mode" className="grid w-full grid-cols-2">
               <TabsTrigger value="signin">Sign In</TabsTrigger>
               <TabsTrigger value="signup">Create Account</TabsTrigger>
             </TabsList>

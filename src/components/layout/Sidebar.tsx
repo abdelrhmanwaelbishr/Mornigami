@@ -93,7 +93,7 @@ export const Sidebar: React.FC = () => {
                       isActive
                         ? minimized
                           // Collapsed there are no labels, so the active row needs a mark of its own.
-                          ? 'bg-background text-text-primary shadow-[inset_2px_0_0_0_rgb(var(--color-primary))]'
+                          ? 'bg-background text-text-primary shadow-[inset_2px_0_0_0_rgb(var(--m-primary))]'
                           : 'bg-background font-semibold text-text-primary'
                         : 'font-medium text-text-secondary hover:bg-background hover:text-text-primary'
                     )

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -142,123 +143,126 @@ export const TopBar: React.FC<TopBarProps> = ({ onOpenAuth, onOpenMobileMenu }) 
         {/* 4. User Profile / Login */}
         {user ? (
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className="flex items-center gap-2 h-10 px-1.5 sm:pl-2 sm:pr-3 rounded-xl border border-border bg-background hover:bg-surface cursor-pointer transition-all duration-200 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface shrink-0"
-                title="Account Menu"
-                aria-label="Account Menu"
-              >
-                {userAvatarUrl ? (
-                  <img
-                    src={userAvatarUrl}
-                    alt={user.displayName || 'User'}
-                    className="w-7 h-7 rounded-lg object-cover shrink-0 border border-border"
-                  />
-                ) : (
-                  <div className="w-7 h-7 rounded-lg bg-primary text-primary-foreground font-bold flex items-center justify-center text-xs shrink-0">
-                    {user.displayName ? user.displayName.charAt(0).toUpperCase() : 'U'}
-                  </div>
-                )}
-                <div className="hidden sm:flex flex-col items-start leading-tight">
-                  <span className="text-xs font-bold text-text-primary truncate max-w-[90px]">
-                    {user.displayName || user.email?.split('@')[0]}
-                  </span>
-                  {userNumber && (
-                    <span className="text-[11px] font-semibold text-text-secondary tabular-nums">
-                      #{userNumber}
-                    </span>
-                  )}
+            <DropdownMenuTrigger
+              className="flex items-center gap-2 h-10 px-1.5 sm:pl-2 sm:pr-3 rounded-xl border border-border bg-background hover:bg-surface cursor-pointer transition-all duration-200 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface shrink-0"
+              title="Account Menu"
+              aria-label="Account Menu"
+            >
+              {userAvatarUrl ? (
+                <img
+                  src={userAvatarUrl}
+                  alt={user.displayName || 'User'}
+                  className="w-7 h-7 rounded-lg object-cover shrink-0 border border-border"
+                />
+              ) : (
+                <div className="w-7 h-7 rounded-lg bg-primary text-primary-foreground font-bold flex items-center justify-center text-xs shrink-0">
+                  {user.displayName ? user.displayName.charAt(0).toUpperCase() : 'U'}
                 </div>
-              </button>
+              )}
+              <div className="hidden sm:flex flex-col items-start leading-tight">
+                <span className="text-xs font-bold text-text-primary truncate max-w-[90px]">
+                  {user.displayName || user.email?.split('@')[0]}
+                </span>
+                {userNumber && (
+                  <span className="text-[11px] font-semibold text-text-secondary tabular-nums">
+                    #{userNumber}
+                  </span>
+                )}
+              </div>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-60">
-              <DropdownMenuLabel className="flex items-center gap-2.5 py-2.5">
-                {userAvatarUrl ? (
-                  <img
-                    src={userAvatarUrl}
-                    alt=""
-                    className="w-10 h-10 rounded-xl object-cover shrink-0 border border-border"
-                  />
-                ) : (
-                  <div className="w-10 h-10 rounded-xl bg-primary text-primary-foreground font-bold flex items-center justify-center text-sm shrink-0">
-                    {user.displayName ? user.displayName.charAt(0).toUpperCase() : 'U'}
-                  </div>
-                )}
-                <div className="flex flex-col min-w-0">
-                  <span className="font-bold text-text-primary text-xs truncate">
-                    {user.displayName || 'User'}
-                  </span>
-                  <span className="text-[11px] text-text-secondary truncate font-normal">
-                    {user.email}
-                  </span>
-                  {userNumber && (
-                    <span className="text-[11px] text-text-secondary tabular-nums">
-                      User ID: #{userNumber}
-                    </span>
+              <DropdownMenuGroup>
+                <DropdownMenuLabel className="flex items-center gap-2.5 py-2.5">
+                  {userAvatarUrl ? (
+                    <img
+                      src={userAvatarUrl}
+                      alt=""
+                      className="w-10 h-10 rounded-xl object-cover shrink-0 border border-border"
+                    />
+                  ) : (
+                    <div className="w-10 h-10 rounded-xl bg-primary text-primary-foreground font-bold flex items-center justify-center text-sm shrink-0">
+                      {user.displayName ? user.displayName.charAt(0).toUpperCase() : 'U'}
+                    </div>
                   )}
-                </div>
-              </DropdownMenuLabel>
+                  <div className="flex flex-col min-w-0">
+                    <span className="font-bold text-text-primary text-xs truncate">
+                      {user.displayName || 'User'}
+                    </span>
+                    <span className="text-[11px] text-text-secondary truncate font-normal">
+                      {user.email}
+                    </span>
+                    {userNumber && (
+                      <span className="text-[11px] text-text-secondary tabular-nums">
+                        User ID: #{userNumber}
+                      </span>
+                    )}
+                  </div>
+                </DropdownMenuLabel>
+              </DropdownMenuGroup>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => navigate('/settings')} className="cursor-pointer transition-colors duration-150 ease-out">
+              <DropdownMenuItem value="settings" onSelect={() => navigate('/settings')} className="cursor-pointer transition-colors duration-150 ease-out">
                 <UserIcon className="w-4 h-4 mr-2" />
                 <span>Edit Profile</span>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate('/store')} className="cursor-pointer transition-colors duration-150 ease-out">
+              <DropdownMenuItem value="store" onSelect={() => navigate('/store')} className="cursor-pointer transition-colors duration-150 ease-out">
                 <ShoppingBag className="w-4 h-4 mr-2" />
                 <span>Store</span>
               </DropdownMenuItem>
               {userRole === 'admin' && (
-                <DropdownMenuItem onClick={() => navigate('/admin')} className="cursor-pointer transition-colors duration-150 ease-out">
+                <DropdownMenuItem value="admin" onSelect={() => navigate('/admin')} className="cursor-pointer transition-colors duration-150 ease-out">
                   <Shield className="w-4 h-4 mr-2" />
                   <span>Admin Panel</span>
                 </DropdownMenuItem>
               )}
               <DropdownMenuSeparator />
-              <DropdownMenuLabel className="pb-1.5 text-[11px] font-semibold text-text-secondary">
-                Button accent
-              </DropdownMenuLabel>
-              <div className="flex flex-wrap items-center gap-1.5 px-2 pb-2.5">
-                <button
-                  type="button"
-                  onClick={() => setAccentColor('')}
-                  className={`h-6 px-2 rounded-full border text-[11px] font-semibold cursor-pointer transition-colors duration-150 ease-out ${
-                    accentColor === ''
-                      ? 'border-text-primary text-text-primary'
-                      : 'border-border text-text-secondary hover:text-text-primary'
-                  }`}
-                  title="Follow the theme: blue in light, white in dark"
-                >
-                  Default
-                </button>
-                {unlockedColorItems.map((color) => (
+              <DropdownMenuGroup>
+                <DropdownMenuLabel className="pb-1.5 text-[11px] font-semibold text-text-secondary">
+                  Button accent
+                </DropdownMenuLabel>
+                <div className="flex flex-wrap items-center gap-1.5 px-2 pb-2.5">
                   <button
-                    key={color.id}
                     type="button"
-                    onClick={() => setAccentColor(color.value)}
-                    className={`w-6 h-6 rounded-full border cursor-pointer transition-transform duration-150 ease-out hover:scale-110 ${
-                      accentColor === color.value ? 'border-text-primary ring-2 ring-border' : 'border-border'
+                    onClick={() => setAccentColor('')}
+                    className={`h-6 px-2 rounded-full border text-[11px] font-semibold cursor-pointer transition-colors duration-150 ease-out ${
+                      accentColor === ''
+                        ? 'border-text-primary text-text-primary'
+                        : 'border-border text-text-secondary hover:text-text-primary'
                     }`}
-                    style={{ backgroundColor: color.value }}
-                    title={color.name}
-                    aria-label={color.name}
-                    aria-pressed={accentColor === color.value}
-                  />
-                ))}
-                {unlockedColorItems.length === 0 && (
-                  <button
-                    type="button"
-                    onClick={() => navigate('/store')}
-                    className="text-[11px] font-semibold text-text-secondary hover:text-text-primary cursor-pointer"
+                    title="Follow the theme: blue in light, white in dark"
                   >
-                    Unlock in Store
+                    Default
                   </button>
-                )}
-              </div>
+                  {unlockedColorItems.map((color) => (
+                    <button
+                      key={color.id}
+                      type="button"
+                      onClick={() => setAccentColor(color.value)}
+                      className={`w-6 h-6 rounded-full border cursor-pointer transition-transform duration-150 ease-out hover:scale-110 ${
+                        accentColor === color.value ? 'border-text-primary ring-2 ring-border' : 'border-border'
+                      }`}
+                      style={{ backgroundColor: color.value }}
+                      title={color.name}
+                      aria-label={color.name}
+                      aria-pressed={accentColor === color.value}
+                    />
+                  ))}
+                  {unlockedColorItems.length === 0 && (
+                    <button
+                      type="button"
+                      onClick={() => navigate('/store')}
+                      className="text-[11px] font-semibold text-text-secondary hover:text-text-primary cursor-pointer"
+                    >
+                      Unlock in Store
+                    </button>
+                  )}
+                </div>
+              </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                onClick={handleSignOut}
-                className="text-danger focus:text-danger focus:bg-danger-bg cursor-pointer transition-colors duration-150 ease-out"
+                value="signout"
+                destructive
+                onSelect={handleSignOut}
+                className="text-danger data-highlighted:text-danger data-highlighted:bg-danger-bg cursor-pointer transition-colors duration-150 ease-out"
               >
                 <LogOut className="w-4 h-4 mr-2" />
                 <span>Sign Out</span>

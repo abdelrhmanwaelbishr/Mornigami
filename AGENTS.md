@@ -28,3 +28,7 @@ Never rewrite or delete an earlier history section. Correct it with a dated note
 - **Verify by looking.** Both themes, at 390 / 768 / ~1280, on the real page — not only in the diff. State plainly what you did not check.
 - **Never commit secrets.** Credentials in this repo's history are redacted on purpose; do not re-add them.
 - **Push only when asked.** The owner reviews before anything leaves the machine.
+
+## ui-sdk
+
+Before using `ui-sdk`, follow the `ui-sdk` skill if it's installed, and read `node_modules/@ui-sdk/react/docs/llms.txt`. To build a new component, also search `node_modules/@ui-sdk/react/docs/core.md` by heading, and read `rendering.md` next to it.

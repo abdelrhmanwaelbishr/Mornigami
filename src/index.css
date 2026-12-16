@@ -1,95 +1,230 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "@ui-sdk/core/layer.css";
+@import "tailwindcss";
+@import "@ui-sdk/core/web.css" layer(components);
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-background: rgb(var(--m-bg));
+  --color-surface: rgb(var(--m-surface));
+  --color-border: rgb(var(--m-border));
+  --color-border-light: rgb(var(--m-border-light));
+
+  --color-primary: rgb(var(--m-primary));
+  --color-primary-light: rgb(var(--m-primary-light));
+  --color-primary-dark: rgb(var(--m-primary-dark));
+  --color-primary-foreground: rgb(var(--m-primary-contrast));
+  --color-primary-contrast: rgb(var(--m-primary-contrast));
+
+  --color-secondary: rgb(var(--m-secondary));
+  --color-secondary-light: rgb(var(--m-secondary-light));
+  --color-secondary-dark: rgb(var(--m-secondary-dark));
+
+  /* The equipped pastel accent: buttons only, never ink. */
+  --color-accent: rgb(var(--m-accent));
+  --color-accent-foreground: rgb(var(--m-accent-contrast));
+
+  --color-success: rgb(var(--m-success));
+  --color-success-light: rgb(var(--m-success-light));
+  --color-success-bg: rgb(var(--m-success-bg));
+  --color-success-ink: rgb(var(--m-success-ink));
+
+  --color-warning: rgb(var(--m-warning));
+  --color-warning-light: rgb(var(--m-warning-light));
+  --color-warning-bg: rgb(var(--m-warning-bg));
+  --color-warning-ink: rgb(var(--m-warning-ink));
+
+  --color-danger: rgb(var(--m-danger));
+  --color-danger-light: rgb(var(--m-danger-light));
+  --color-danger-bg: rgb(var(--m-danger-bg));
+  --color-danger-ink: rgb(var(--m-danger-ink));
+
+  --color-text-primary: rgb(var(--m-text-primary));
+  --color-text-secondary: rgb(var(--m-text-secondary));
+  --color-text-tertiary: rgb(var(--m-text-tertiary));
+
+  --font-display: 'Fraunces', serif;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 2rem;
+  --radius-full: 9999px;
+
+  --shadow-sm: var(--m-shadow-sm);
+  --shadow-md: var(--m-shadow-md);
+  --shadow-lg: var(--m-shadow-lg);
+  --shadow-xl: var(--m-shadow-xl);
+
+  --animate-spark-border: pulseBorder 1.5s infinite alternate;
+  --animate-fire-border: flameBorder 1s infinite alternate;
+  --animate-rainbow-border: rainbowBorder 3s linear infinite;
+  --animate-modal-pop: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-float-xp: floatXP 1s ease-out forwards;
+}
+
+@keyframes pulseBorder {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 5px rgba(245, 158, 11, 0.4);
+  }
+  100% {
+    transform: scale(1.1);
+    box-shadow: 0 0 15px rgba(245, 158, 11, 0.8);
+  }
+}
+
+@keyframes flameBorder {
+  0% {
+    transform: scale(1) rotate(-2deg);
+    box-shadow: 0 0 6px rgba(239, 68, 68, 0.5);
+  }
+  100% {
+    transform: scale(1.08) rotate(2deg);
+    box-shadow: 0 0 18px rgba(239, 68, 68, 0.9);
+  }
+}
+
+@keyframes rainbowBorder {
+  0% {
+    filter: hue-rotate(0deg);
+  }
+  100% {
+    filter: hue-rotate(360deg);
+  }
+}
+
+@keyframes modalPop {
+  0% {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes floatXP {
+  0% {
+    transform: translateY(0) scale(0.8);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-40px) scale(1.1);
+    opacity: 0;
+  }
+}
 
 @layer base {
   :root {
     color-scheme: light;
-    /* Channel triplets so Tailwind can attach an alpha channel (see tailwind.config.js).
-       A hex value here silently disables every colour opacity modifier. */
+    /* Channel triplets used inside rgb(...) in @theme inline; a hex value here
+       silently breaks opacity/color-mix tokens. */
     /* Mornigami Light Theme Defaults */
-    --color-primary: 15 23 42;
-    --color-primary-light: 51 65 85;
-    --color-primary-dark: 0 0 0;
-    --color-primary-contrast: 255 255 255;
+    --m-primary: 15 23 42;
+    --m-primary-light: 51 65 85;
+    --m-primary-dark: 0 0 0;
+    --m-primary-contrast: 255 255 255;
 
-    --color-secondary: 56 189 248;
-    --color-secondary-light: 125 211 252;
-    --color-secondary-dark: 2 132 199;
+    --m-secondary: 56 189 248;
+    --m-secondary-light: 125 211 252;
+    --m-secondary-dark: 2 132 199;
 
-    --color-success: 34 197 94;
-    --color-success-light: 74 222 128;
-    --color-success-bg: 240 253 244;
-    --color-success-ink: 21 128 61;
+    --m-success: 34 197 94;
+    --m-success-light: 74 222 128;
+    --m-success-bg: 240 253 244;
+    --m-success-ink: 21 128 61;
 
-    --color-warning: 245 158 11;
-    --color-warning-light: 251 191 36;
-    --color-warning-bg: 255 251 235;
-    --color-warning-ink: 180 83 9;
+    --m-warning: 245 158 11;
+    --m-warning-light: 251 191 36;
+    --m-warning-bg: 255 251 235;
+    --m-warning-ink: 180 83 9;
 
-    --color-danger: 239 68 68;
-    --color-danger-light: 248 113 113;
-    --color-danger-bg: 254 242 242;
-    --color-danger-ink: 220 38 38;
+    --m-danger: 239 68 68;
+    --m-danger-light: 248 113 113;
+    --m-danger-bg: 254 242 242;
+    --m-danger-ink: 220 38 38;
 
-    --color-bg: 241 245 249;
-    --color-surface: 255 255 255;
-    --color-border: 203 213 225;
-    --color-border-light: 240 249 255;
+    --m-bg: 241 245 249;
+    --m-surface: 255 255 255;
+    --m-border: 203 213 225;
+    --m-border-light: 240 249 255;
 
-    --color-text-primary: 15 23 42;
-    --color-text-secondary: 100 116 139;
-    --color-text-tertiary: 148 163 184;
+    --m-text-primary: 15 23 42;
+    --m-text-secondary: 100 116 139;
+    --m-text-tertiary: 148 163 184;
 
     /* Accent fills buttons only, so ink stays legible. With nothing equipped the
        default is the opposite of the theme: sky blue on white, white on ink. */
-    --color-accent: 37 99 235;
-    --color-accent-contrast: 255 255 255;
+    --m-accent: 37 99 235;
+    --m-accent-contrast: 255 255 255;
 
-    --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
-    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06), 0 2px 4px rgba(0, 0, 0, 0.04);
-    --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.04);
-    --shadow-xl: 0 24px 48px rgba(0, 0, 0, 0.12), 0 8px 16px rgba(0, 0, 0, 0.06);
+    --ui-background: rgb(var(--m-surface));
+    --ui-foreground: rgb(var(--m-text-primary));
+    --ui-muted: rgb(var(--m-bg));
+    --ui-muted-foreground: rgb(var(--m-text-secondary));
+    --ui-border: rgb(var(--m-border));
+    --ui-input: rgb(var(--m-border));
+    --ui-primary: rgb(var(--m-primary));
+    --ui-primary-foreground: rgb(var(--m-primary-contrast));
+    --ui-destructive: rgb(var(--m-danger));
+    --ui-ring: rgb(var(--m-primary));
+    --ui-ring-border: rgb(var(--m-primary));
+    --ui-overlay: rgba(15, 23, 42, 0.55);
+    --ui-shadow: var(--m-shadow-lg);
+    --ui-radius: 0.75rem;
+    --ui-font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+    --m-shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+    --m-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06), 0 2px 4px rgba(0, 0, 0, 0.04);
+    --m-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.04);
+    --m-shadow-xl: 0 24px 48px rgba(0, 0, 0, 0.12), 0 8px 16px rgba(0, 0, 0, 0.06);
   }
 
   .dark {
     color-scheme: dark;
-    --color-primary: 255 255 255;
-    --color-primary-light: 241 245 249;
-    --color-primary-dark: 203 213 225;
-    --color-primary-contrast: 15 23 42;
+    --m-primary: 255 255 255;
+    --m-primary-light: 241 245 249;
+    --m-primary-dark: 203 213 225;
+    --m-primary-contrast: 15 23 42;
 
-    --color-bg: 18 18 18;
-    --color-surface: 30 30 30;
-    --color-border: 51 51 51;
-    --color-border-light: 45 55 72;
+    --m-bg: 18 18 18;
+    --m-surface: 30 30 30;
+    --m-border: 51 51 51;
+    --m-border-light: 45 55 72;
 
-    --color-text-primary: 226 232 240;
-    --color-text-secondary: 203 213 225;
-    --color-text-tertiary: 148 163 184;
+    --m-text-primary: 226 232 240;
+    --m-text-secondary: 203 213 225;
+    --m-text-tertiary: 148 163 184;
 
-    --color-accent: 255 255 255;
-    --color-accent-contrast: 15 23 42;
+    --m-accent: 255 255 255;
+    --m-accent-contrast: 15 23 42;
 
-    --color-success-bg: 5 46 22;
-    --color-success-ink: 34 197 94;
-    --color-warning-bg: 69 26 3;
-    --color-warning-ink: 245 158 11;
-    --color-danger-bg: 69 10 10;
-    --color-danger-ink: 239 68 68;
+    --m-success-bg: 5 46 22;
+    --m-success-ink: 34 197 94;
+    --m-warning-bg: 69 26 3;
+    --m-warning-ink: 245 158 11;
+    --m-danger-bg: 69 10 10;
+    --m-danger-ink: 239 68 68;
 
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.3);
-    --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.4);
-    --shadow-xl: 0 24px 48px rgba(0, 0, 0, 0.6), 0 8px 16px rgba(0, 0, 0, 0.5);
+    --m-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --m-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.3);
+    --m-shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.4);
+    --m-shadow-xl: 0 24px 48px rgba(0, 0, 0, 0.6), 0 8px 16px rgba(0, 0, 0, 0.5);
+
+    --ui-overlay: rgba(0, 0, 0, 0.65);
+    --ui-shadow: var(--m-shadow-lg);
   }
 
   * {
-    border-color: rgb(var(--color-border));
+    border-color: rgb(var(--m-border));
   }
 
   :focus-visible {
-    outline: 2px solid rgb(var(--color-primary));
+    outline: 2px solid rgb(var(--m-primary));
     outline-offset: 2px;
   }
 
@@ -103,13 +238,21 @@
   }
 
   body {
-    background-color: rgb(var(--color-bg));
-    color: rgb(var(--color-text-primary));
+    background-color: rgb(var(--m-bg));
+    color: rgb(var(--m-text-primary));
     font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   }
 
   h1, h2, h3, .font-display {
     font-family: 'Fraunces', serif;
+  }
+}
+
+@layer components {
+  /* Preserve Tailwind's unstyled link baseline over @ui-sdk/core/web.css's bare `a` rule. */
+  a {
+    color: inherit;
+    text-decoration: inherit;
   }
 }
 
@@ -122,11 +265,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgb(var(--color-border));
+  background: rgb(var(--m-border));
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgb(var(--color-text-tertiary));
+  background: rgb(var(--m-text-tertiary));
 }
 
 /* Custom Animated Badge Borders */
@@ -142,7 +285,7 @@
 
 .rainbow-border {
   border-color: transparent !important;
-  background-image: linear-gradient(rgb(var(--color-surface)), rgb(var(--color-surface))), linear-gradient(135deg, #EF4444, #F59E0B, #10B981, #38BDF8, #8A2BE2);
+  background-image: linear-gradient(rgb(var(--m-surface)), rgb(var(--m-surface))), linear-gradient(135deg, #EF4444, #F59E0B, #10B981, #38BDF8, #8A2BE2);
   background-origin: border-box;
   background-clip: padding-box, border-box;
   box-shadow: 0 0 10px rgba(56, 189, 248, 0.5) !important;
@@ -182,4 +325,3 @@
 button, a, input, select, textarea {
   touch-action: manipulation;
 }
-
